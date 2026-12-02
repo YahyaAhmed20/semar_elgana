@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}مرتجعاتي - SEMAR{% endblock %}
+{% block content %}
+    <h1>مرتجعاتي</h1>
+    <p><a class="btn" href="{% url 'returns:create' %}">طلب مرتجع جديد</a></p>
+
+    {% if return_requests %}
+        <table>
+            <thead>
+                <tr>
+                    <th>الرقم المرجعي</th>
+                    <th>الطلب</th>
+                    <th>الحالة</th>
+                    <th>قرار المالك</th>
+                    <th>تاريخ الإنشاء</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for rr in return_requests %}
+                    <tr>
+                        <td>{{ rr.reference_number }}</td>
+                        <td>{{ rr.order.order_number }}</td>
+                        <td>{{ rr.get_status_display }}</td>
+                        <td>{{ rr.get_owner_decision_display }}</td>
+                        <td>{{ rr.created_at }}</td>
+                        <td><a href="{% url 'returns:detail' rr.id %}">تفاصيل</a></td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>لا توجد طلبات مرتجع.</p>
+    {% endif %}
+{% endblock %}

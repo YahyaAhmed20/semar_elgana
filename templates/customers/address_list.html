@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}عناويني - SEMAR{% endblock %}
+{% block content %}
+    <div style="display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between;margin-bottom:1.2rem;">
+        <div>
+            <h1 style="margin:0;">عناويني</h1>
+            <p class="muted" style="margin:.3rem 0 0;">إدارة عناوين التوصيل الخاصة بك.</p>
+        </div>
+        <a class="btn" href="{% url 'customers:create' %}">إضافة عنوان جديد</a>
+    </div>
+
+    {% if addresses %}
+        <div class="grid products">
+            {% for address in addresses %}
+                <article class="card" style="display:flex;flex-direction:column;gap:.5rem;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:.5rem;">
+                        <h3 style="margin:0;">{{ address.recipient_name }}</h3>
+                        {% if address.is_default %}
+                            <span class="btn sm" style="background:var(--orange);cursor:default;">افتراضي</span>
+                        {% endif %}
+                    </div>
+
+                    {% if not address.is_active %}
+                        <span class="muted" style="font-size:.85rem;">هذا العنوان غير نشط</span>
+                    {% endif %}
+
+                    <p style="margin:0;"><strong>الهاتف:</strong> {{ address.phone }}</p>
+                    {% if address.delivery_zone %}
+                        <p style="margin:0;"><strong>منطقة التوصيل:</strong> {{ address.delivery_zone.name }}</p>
+                    {% endif %}
+                    <p style="margin:0;"><strong>العنوان:</strong> {{ address.address_details }}</p>
+                    {% if address.landmark %}
+                        <p style="margin:0;"><strong>علامة مميزة:</strong> {{ address.landmark }}</p>
+                    {% endif %}
+
+                    {% if address.is_active %}
+                        <div style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.6rem;">
+                            <a class="btn sm outline" href="{% url 'customers:update' address.id %}">تعديل</a>
+
+                            {% if not address.is_default %}
+                                <form class="inline-form" method="post"
+                                      action="{% url 'customers:set_default' address.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn sm secondary">تعيين كافتراضي</button>
+                                </form>
+                            {% endif %}
+
+                            <form class="inline-form" method="post"
+                                  action="{% url 'customers:deactivate' address.id %}"
+                                  onsubmit="return confirm('هل أنت متأكد من تعطيل هذا العنوان؟');">
+                                {% csrf_token %}
+                                <button type="submit" class="btn sm secondary">تعطيل</button>
+                            </form>
+                        </div>
+                    {% endif %}
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card empty">
+            <svg width="72" height="72" viewBox="0 0 24 24" fill="none"
+                 xmlns="http://www.w3.org/2000/svg" aria-hidden="true"
+                 style="color:var(--green);margin-bottom:.6rem;">
+                <path d="M12 21s-7-6.1-7-11a7 7 0 1 1 14 0c0 4.9-7 11-7 11Z"
+                      stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                <circle cx="12" cy="10" r="2.5" stroke="currentColor" stroke-width="1.6"/>
+            </svg>
+            <h2>لا توجد عناوين مسجلة</h2>
+            <p>أضف عنوانًا واحدًا على الأقل لتتمكن من إتمام الطلبات والتوصيل.</p>
+            <p><a class="btn" href="{% url 'customers:create' %}">إضافة عنوان جديد</a></p>
+        </div>
+    {% endif %}
+{% endblock %}

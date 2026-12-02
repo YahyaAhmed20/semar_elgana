@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}{% if address %}تعديل العنوان{% else %}إضافة عنوان جديد{% endif %} - SEMAR{% endblock %}
+{% block content %}
+    <div class="auth-wrap" style="max-width:560px;">
+        <div class="card">
+            <h1 style="text-align:center;">
+                {% if address %}تعديل العنوان{% else %}إضافة عنوان جديد{% endif %}
+            </h1>
+
+            <form method="post">
+                {% csrf_token %}
+
+                <div class="field">
+                    <label for="recipient_name">اسم المستلم</label>
+                    <input type="text" id="recipient_name" name="recipient_name"
+                           value="{% if form_data %}{{ form_data.recipient_name }}{% elif address %}{{ address.recipient_name }}{% endif %}"
+                           required>
+                </div>
+
+                <div class="field">
+                    <label for="phone">رقم الهاتف</label>
+                    <input type="tel" id="phone" name="phone"
+                           value="{% if form_data %}{{ form_data.phone }}{% elif address %}{{ address.phone }}{% endif %}"
+                           required>
+                </div>
+
+                <div class="field">
+                    <label for="address_details">تفاصيل العنوان</label>
+                    <textarea id="address_details" name="address_details" required>{% if form_data %}{{ form_data.address_details }}{% elif address %}{{ address.address_details }}{% endif %}</textarea>
+                </div>
+
+                <div class="field">
+                    <label for="landmark">علامة مميزة (اختياري)</label>
+                    <input type="text" id="landmark" name="landmark"
+                           value="{% if form_data %}{{ form_data.landmark }}{% elif address %}{{ address.landmark }}{% endif %}">
+                </div>
+
+                <div class="field" style="display:flex;align-items:center;gap:.5rem;">
+                    <input type="checkbox" id="is_default" name="is_default" style="width:auto;margin:0;"
+                           {% if form_data %}
+                               {% if form_data.is_default %}checked{% endif %}
+                           {% elif address and address.is_default %}checked{% endif %}>
+                    <label for="is_default" style="margin:0;font-weight:600;">تعيين كعنوان افتراضي</label>
+                </div>
+
+                <div style="display:flex;gap:.6rem;margin-top:1.2rem;">
+                    <button type="submit">حفظ العنوان</button>
+                    <a class="btn outline" href="{% url 'customers:list' %}">إلغاء والعودة</a>
+                </div>
+            </form>
+        </div>
+    </div>
+{% endblock %}

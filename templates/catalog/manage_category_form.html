@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}{% if category %}تعديل تصنيف{% else %}إضافة تصنيف{% endif %} - SEMAR{% endblock %}
+{% block content %}
+    <div class="auth-wrap" style="max-width:600px;">
+        <div class="card">
+            <h1 style="text-align:center;">{% if category %}تعديل تصنيف{% else %}إضافة تصنيف{% endif %}</h1>
+
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                <div class="field">
+                    <label for="name">الاسم</label>
+                    <input type="text" id="name" name="name" required
+                           value="{% if form_data %}{{ form_data.name }}{% elif category %}{{ category.name }}{% endif %}">
+                </div>
+
+                <div class="field">
+                    <label for="slug">الرابط المختصر (اختياري)</label>
+                    <input type="text" id="slug" name="slug"
+                           value="{% if form_data %}{{ form_data.slug }}{% elif category %}{{ category.slug }}{% endif %}"
+                           placeholder="يُنشأ تلقائيًا إن تُرك فارغًا">
+                </div>
+
+                <div class="field">
+                    <label for="parent">القسم الأب (اختياري)</label>
+                    <select id="parent" name="parent">
+                        <option value="">بدون قسم أب</option>
+                        {% for cat in categories %}
+                            {% if not category or category.id != cat.id %}
+                                <option value="{{ cat.id }}"
+                                    {% if form_data and form_data.parent == cat.id|stringformat:"s" %}selected
+                                    {% elif not form_data and category and category.parent_id == cat.id %}selected
+                                    {% endif %}>
+                                    {{ cat.name }}
+                                </option>
+                            {% endif %}
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="description">الوصف (اختياري)</label>
+                    <textarea id="description" name="description">{% if form_data %}{{ form_data.description }}{% elif category %}{{ category.description }}{% endif %}</textarea>
+                </div>
+
+                <div class="field">
+                    <label for="image">صورة التصنيف (اختياري)</label>
+                    <input type="file" id="image" name="image" accept="image/jpeg,image/png,image/webp">
+                </div>
+
+                <div class="field">
+                    <label for="display_order">ترتيب العرض</label>
+                    <input type="number" id="display_order" name="display_order" min="0"
+                           value="{% if form_data %}{{ form_data.display_order }}{% elif category %}{{ category.display_order }}{% else %}0{% endif %}">
+                </div>
+
+                <div class="field" style="display:flex;align-items:center;gap:.5rem;">
+                    <input type="checkbox" id="is_active" name="is_active" style="width:auto;margin:0;"
+                           {% if form_data %}
+                               {% if form_data.is_active %}checked{% endif %}
+                           {% elif category and category.is_active %}checked
+                           {% elif not category %}checked{% endif %}>
+                    <label for="is_active" style="margin:0;font-weight:600;">نشط</label>
+                </div>
+
+                <div style="display:flex;gap:.6rem;margin-top:1.2rem;">
+                    <button type="submit">حفظ</button>
+                    <a class="btn outline" href="{% url 'catalog:manage_category_list' %}">إلغاء</a>
+                </div>
+            </form>
+        </div>
+    </div>
+{% endblock %}

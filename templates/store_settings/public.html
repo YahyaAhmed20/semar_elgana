@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}عن المتجر - SEMAR{% endblock %}
+{% block content %}
+    <h1>عن المتجر</h1>
+
+    {% if settings %}
+        <section class="card">
+            {% if settings.logo %}
+                <img src="{{ settings.logo.url }}" alt="{{ settings.store_name }}" style="max-width:180px;height:auto;">
+            {% endif %}
+            <h2>{{ settings.store_name }}</h2>
+            <p><strong>الهاتف:</strong> {{ settings.phone|default:"—" }}</p>
+            <p><strong>البريد:</strong> {{ settings.email|default:"—" }}</p>
+            <p><strong>العنوان:</strong> {{ settings.address|default:"—" }}</p>
+            <p><strong>أوقات العمل:</strong> {{ settings.working_hours|default:"—" }}</p>
+            <p><strong>سياسات المتجر:</strong> {{ settings.policies|default:"—" }}</p>
+        </section>
+    {% else %}
+        <p>لم يتم إعداد بيانات المتجر بعد.</p>
+    {% endif %}
+{% endblock %}

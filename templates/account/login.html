@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load socialaccount %}
+{% block title %}تسجيل الدخول - SEMAR{% endblock %}
+{% block content %}
+    <div class="auth-wrap">
+        <div class="card">
+            <h1>تسجيل الدخول</h1>
+            <p class="muted" style="text-align:center;">مرحبًا بعودتك إلى SEMAR.</p>
+
+            {% if form.errors %}
+                <div class="alert">البريد الإلكتروني أو كلمة المرور غير صحيحة.</div>
+            {% endif %}
+
+            <form method="post" action="{{ request.get_full_path }}">
+                {% csrf_token %}
+                {% if redirect_field_value %}
+                    <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}">
+                {% endif %}
+
+                {% for field in form %}
+                    <div class="field">
+                        {{ field.label_tag }}
+                        {{ field }}
+                        {% for error in field.errors %}
+                            <div class="alert">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+
+                <button type="submit" class="block" style="margin-top:1rem;">دخول</button>
+            </form>
+
+            <p style="text-align:center;margin-top:1rem;">
+                <a href="{% url 'account_reset_password' %}">نسيت كلمة المرور؟</a>
+            </p>
+            <p style="text-align:center;">
+                ليس لديك حساب؟ <a href="{% url 'account_signup' %}">إنشاء حساب جديد</a>
+            </p>
+
+            {% get_providers as socialaccount_providers %}
+            {% if socialaccount_providers %}
+                <div class="divider">أو</div>
+                {% for provider in socialaccount_providers %}
+                    <a class="btn outline google-btn"
+                       href="{% provider_login_url provider.id process='login' %}">
+                        المتابعة باستخدام {{ provider.name }}
+                    </a>
+                {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}المصروفات - SEMAR{% endblock %}
+{% block content %}
+    <h1>المصروفات</h1>
+    <p><a class="btn" href="{% url 'expenses:create' %}">إضافة مصروف</a></p>
+
+    {% if expenses %}
+        <table>
+            <thead>
+                <tr>
+                    <th>التصنيف</th>
+                    <th>الوصف</th>
+                    <th>المبلغ</th>
+                    <th>التاريخ</th>
+                    <th>الحالة</th>
+                    <th>الإجراءات</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for expense in expenses %}
+                    <tr>
+                        <td>{{ expense.category }}</td>
+                        <td>{{ expense.description }}</td>
+                        <td>{{ expense.amount }} جنيه</td>
+                        <td>{{ expense.expense_date }}</td>
+                        <td>{% if expense.is_archived %}مؤرشف{% else %}نشط{% endif %}</td>
+                        <td>
+                            <a href="{% url 'expenses:detail' expense.id %}">تفاصيل</a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>لا توجد مصروفات مسجلة.</p>
+    {% endif %}
+{% endblock %}

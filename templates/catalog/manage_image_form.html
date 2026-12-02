@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{% if image %}تعديل صورة{% else %}إضافة صورة{% endif %} - SEMAR{% endblock %}
+{% block content %}
+    <div class="auth-wrap" style="max-width:560px;">
+        <div class="card">
+            <h1 style="text-align:center;">{% if image %}تعديل صورة{% else %}إضافة صورة{% endif %}</h1>
+            <p class="muted" style="text-align:center;">المنتج: {{ product.name }}</p>
+
+            {% if image and image.image %}
+                <div style="display:flex;justify-content:center;margin-bottom:1rem;">
+                    <img src="{{ image.image.url }}" alt="{{ image.alt_text|default:product.name }}"
+                         style="max-width:220px;height:auto;border-radius:10px;">
+                </div>
+            {% endif %}
+
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                <div class="field">
+                    <label for="image">الصورة{% if image %} (اتركها فارغة للإبقاء على الحالية){% endif %}</label>
+                    <input type="file" id="image" name="image" accept="image/jpeg,image/png,image/webp"
+                           {% if not image %}required{% endif %}>
+                    <small class="muted">الحد الأقصى 5 ميجابايت، الصيغ: JPEG وPNG وWebP، الأبعاد ≤ 5000×5000.</small>
+                </div>
+
+                <div class="field">
+                    <label for="alt_text">النص البديل (اختياري)</label>
+                    <input type="text" id="alt_text" name="alt_text"
+                           value="{% if form_data %}{{ form_data.alt_text }}{% elif image %}{{ image.alt_text }}{% endif %}">
+                </div>
+
+                <div class="field">
+                    <label for="display_order">ترتيب العرض</label>
+                    <input type="number" id="display_order" name="display_order" min="0"
+                           value="{% if form_data %}{{ form_data.display_order }}{% elif image %}{{ image.display_order }}{% else %}0{% endif %}">
+                </div>
+
+                <div style="display:flex;gap:.6rem;margin-top:1.2rem;">
+                    <button type="submit">حفظ</button>
+                    <a class="btn outline"
+                       href="{% url 'catalog:manage_product_update' product.id %}">إلغاء</a>
+                </div>
+            </form>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+{% load l10n %}
+{% load qty %}
+{% block title %}تفاصيل الطلب {{ order.order_number }} - SEMAR{% endblock %}
+{% block content %}
+    <div class="auth-wrap" style="max-width:820px;">
+        <div style="display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between;margin-bottom:1.2rem;">
+            <h1 style="margin:0;">تفاصيل الطلب</h1>
+            <span class="muted">#{{ order.order_number }}</span>
+        </div>
+
+        <section class="card" style="margin-bottom:1.2rem;">
+            <h2 style="margin-top:0;">معلومات الطلب</h2>
+            <table style="margin:0;box-shadow:none;">
+                <tbody>
+                    <tr><th>رقم الطلب</th><td>{{ order.order_number }}</td></tr>
+                    <tr><th>تاريخ الطلب</th><td>{{ order.created_at|date:"Y-m-d H:i" }}</td></tr>
+                    <tr><th>الحالة الحالية</th><td class="order-status" data-order-id="{{ order.id }}">{{ order.get_status_display }}</td></tr>
+                    <tr><th>طريقة الدفع</th><td>{{ order.get_payment_method_display }}</td></tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section class="card" style="margin-bottom:1.2rem;">
+            <h2 style="margin-top:0;">بيانات العميل والعنوان</h2>
+            <table style="margin:0;box-shadow:none;">
+                <tbody>
+                    <tr><th>اسم العميل</th><td>{{ order.customer_name }}</td></tr>
+                    <tr><th>اسم المستلم</th><td>{{ order.recipient_name }}</td></tr>
+                    <tr><th>رقم الهاتف</th><td>{{ order.phone }}</td></tr>
+                    <tr><th>العنوان</th><td>{{ order.address_details }}</td></tr>
+                    <tr><th>علامة مميزة</th><td>{{ order.landmark|default:"لا يوجد" }}</td></tr>
+                    {% if can_manage %}
+                        <tr><th>منطقة التوصيل</th><td>{{ order.delivery_zone_name|default:"—" }}</td></tr>
+                    {% endif %}
+                    <tr><th>ملاحظات العميل</th><td>{{ order.customer_notes|default:"لا توجد ملاحظات" }}</td></tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section class="card" style="margin-bottom:1.2rem;">
+            <h2 style="margin-top:0;">المنتجات</h2>
+            {% if order.items.all %}
+                <div style="overflow-x:auto;">
+                    <table style="margin:0;box-shadow:none;">
+                        <thead>
+                            <tr>
+                                <th>المنتج</th>
+                                <th>الخيار</th>
+                                <th>الكمية</th>
+                                {% if can_manage %}<th>المخزون وقت الطلب</th>{% endif %}
+                                <th>سعر الوحدة</th>
+                                <th>الخصم</th>
+                                <th>الإجمالي</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in order.items.all %}
+                                <tr>
+                                    <td>{{ item.product_name }}</td>
+                                    <td>{{ item.option_name }}</td>
+                                    <td>{{ item.quantity|qty }} {{ item.unit }}</td>
+                                    {% if can_manage %}
+                                        <td>
+                                            {% if item.stock_quantity_at_order is not None %}
+                                                {{ item.stock_quantity_at_order|qty }} {{ item.unit }}
+                                                {% if item.stock_warning %}
+                                                    <div class="alert" style="margin-top:.4rem;">
+                                                        <strong>تحذير نقص المخزون:</strong>
+                                                        الكمية المطلوبة كانت أكبر من المخزون المتاح وقت الطلب.
+                                                    </div>
+                                                {% endif %}
+                                            {% else %}
+                                                غير مسجل
+                                            {% endif %}
+                                        </td>
+                                    {% endif %}
+                                    <td>{{ item.unit_price|unlocalize }} جنيه / {{ item.unit }}</td>
+                                    <td>{{ item.discount_amount|unlocalize }} جنيه</td>
+                                    <td class="price">{{ item.line_total|unlocalize }} جنيه</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="muted">لا توجد عناصر في هذا الطلب.</p>
+            {% endif %}
+        </section>
+
+        <section class="card" style="margin-bottom:1.2rem;">
+            <h2 style="margin-top:0;">ملخص الحساب</h2>
+            <table style="margin:0;box-shadow:none;">
+                <tbody>
+                    <tr><th>إجمالي المنتجات</th><td>{{ order.subtotal|unlocalize }} جنيه</td></tr>
+                    <tr><th>الخصومات</th><td>{{ order.discount_total|unlocalize }} جنيه</td></tr>
+                    <tr><th>رسوم التوصيل</th><td>{{ order.delivery_fee|unlocalize }} جنيه</td></tr>
+                    <tr>
+                        <th><strong>الإجمالي النهائي</strong></th>
+                        <td class="price"><strong>{{ order.grand_total|unlocalize }} جنيه</strong></td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section class="card" style="margin-bottom:1.2rem;">
+            <h2 style="margin-top:0;">سجل حالات الطلب</h2>
+            {% for entry in order.status_history.all %}
+                <article style="border-bottom:1px solid var(--border);padding:.6rem 0;">
+                    <p style="margin:0;">
+                        {% if entry.previous_status %}
+                            {{ entry.get_previous_status_display }} ←
+                        {% else %}
+                            إنشاء الطلب
+                        {% endif %}
+                        إلى <strong>{{ entry.get_new_status_display }}</strong>
+                    </p>
+                    <p class="muted" style="margin:.2rem 0 0;font-size:.88rem;">
+                        {{ entry.created_at|date:"Y-m-d H:i" }} —
+                        {% if entry.performed_by %}{{ entry.performed_by.email }}{% else %}النظام{% endif %}
+                    </p>
+                    {% if entry.reason %}
+                        <p class="muted" style="margin:.2rem 0 0;font-size:.88rem;">السبب: {{ entry.reason }}</p>
+                    {% endif %}
+                </article>
+            {% empty %}
+                <p class="muted">لا يوجد سجل للحالات.</p>
+            {% endfor %}
+        </section>
+
+        {% if can_manage %}
+            <section class="card" style="margin-bottom:1.2rem;">
+                <h2 style="margin-top:0;">تحديث حالة الطلب</h2>
+                <form method="post" action="{% url 'orders:update_status' order.id %}">
+                    {% csrf_token %}
+                    <div class="field">
+                        <label for="status">الحالة الجديدة</label>
+                        <select name="status" id="status" required>
+                            <option value="">اختر الحالة</option>
+                            {% if order.status == "pending" %}
+                                <option value="confirmed">مؤكد</option>
+                                <option value="rejected">مرفوض</option>
+                                <option value="cancelled">ملغي</option>
+                            {% elif order.status == "confirmed" %}
+                                <option value="preparing">قيد التجهيز</option>
+                                <option value="cancelled">ملغي</option>
+                            {% elif order.status == "preparing" %}
+                                <option value="ready">جاهز</option>
+                                <option value="cancelled">ملغي</option>
+                            {% elif order.status == "ready" %}
+                                <option value="out_for_delivery">خرج للتوصيل</option>
+                            {% elif order.status == "out_for_delivery" %}
+                                <option value="delivered">تم التسليم</option>
+                            {% endif %}
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="reason">سبب التغيير (إلزامي عند الإلغاء)</label>
+                        <textarea name="reason" id="reason" rows="3"></textarea>
+                        <small class="muted">لا يمكن إلغاء الطلب دون إدخال سبب واضح.</small>
+                    </div>
+                    <button type="submit">تحديث الحالة</button>
+                </form>
+            </section>
+        {% endif %}
+
+        {% if can_cancel %}
+            <section class="card" style="margin-bottom:1.2rem;">
+                <h2 style="margin-top:0;">إلغاء الطلب</h2>
+                <div class="alert">تحذير: لا يمكن إلغاء الطلب بعد خروجه للتوصيل.</div>
+                <form method="post" action="{% url 'orders:cancel' order.id %}"
+                      onsubmit="return confirm('هل أنت متأكد من إلغاء هذا الطلب؟ لا يمكن التراجع عن الإلغاء.');">
+                    {% csrf_token %}
+                    <button type="submit" class="secondary">إلغاء الطلب</button>
+                </form>
+            </section>
+        {% endif %}
+
+        <p style="text-align:center;">
+            <a class="btn outline" href="{% url 'orders:list' %}">العودة إلى الطلبات</a>
+        </p>
+    </div>
+
+    <script>
+        (function () {
+            var endpoint = "{% url 'orders:status' %}";
+            var orderId = "{{ order.id }}";
+            function refresh() {
+                fetch(endpoint, { headers: { "X-Requested-With": "fetch" } })
+                    .then(function (r) { return r.ok ? r.json() : null; })
+                    .then(function (data) {
+                        if (!data || !data.orders) return;
+                        var match = data.orders.filter(function (o) { return String(o.id) === orderId; })[0];
+                        if (!match) return;
+                        var td = document.querySelector("td.order-status");
+                        if (td && td.textContent.trim() !== match.status_display) {
+                            td.textContent = match.status_display;
+                        }
+                    })
+                    .catch(function () {});
+            }
+            setInterval(refresh, 15000);
+        })();
+    </script>
+{% endblock %}

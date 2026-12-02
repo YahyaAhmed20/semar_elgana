@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}التصنيفات - إدارة الكتالوج{% endblock %}
+{% block content %}
+    <div style="display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between;margin-bottom:1.2rem;">
+        <h1 style="margin:0;">التصنيفات</h1>
+        <a class="btn" href="{% url 'catalog:manage_category_create' %}">إضافة تصنيف</a>
+    </div>
+
+    {% if categories %}
+        <div class="card" style="padding:0;overflow:hidden;">
+            <table style="margin:0;box-shadow:none;border-radius:0;">
+                <thead>
+                    <tr>
+                        <th>الاسم</th>
+                        <th>الأب</th>
+                        <th>الترتيب</th>
+                        <th>الحالة</th>
+                        <th>إجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for category in categories %}
+                        <tr>
+                            <td><strong>{{ category.name }}</strong></td>
+                            <td>{{ category.parent.name|default:"—" }}</td>
+                            <td>{{ category.display_order }}</td>
+                            <td>{% if category.is_active %}نشط{% else %}غير نشط{% endif %}</td>
+                            <td>
+                                <a class="btn sm outline"
+                                   href="{% url 'catalog:manage_category_update' category.id %}">تعديل</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="card empty">
+            <h2>لا توجد تصنيفات</h2>
+            <p>أضف تصنيفًا لتنظيم المنتجات.</p>
+            <p><a class="btn" href="{% url 'catalog:manage_category_create' %}">إضافة تصنيف</a></p>
+        </div>
+    {% endif %}
+
+    <p style="margin-top:1.2rem;"><a class="btn outline" href="{% url 'catalog:manage_dashboard' %}">رجوع</a></p>
+{% endblock %}

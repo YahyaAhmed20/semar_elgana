@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}إدارة الطلبات - SEMAR{% endblock %}
+{% block content %}
+    <h1>إدارة الطلبات</h1>
+
+    {% if orders %}
+        <div class="card" style="padding:0;overflow:hidden;">
+            <table style="margin:0;box-shadow:none;border-radius:0;">
+                <thead>
+                    <tr>
+                        <th>رقم الطلب</th>
+                        <th>العميل</th>
+                        <th>التاريخ</th>
+                        <th>الإجمالي</th>
+                        <th>الحالة</th>
+                        <th>التفاصيل</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                        <tr>
+                            <td><strong>{{ order.order_number }}</strong></td>
+                            <td>{{ order.customer_name }}</td>
+                            <td>{{ order.created_at|date:"Y-m-d H:i" }}</td>
+                            <td class="price">{{ order.grand_total }} جنيه</td>
+                            <td>{{ order.get_status_display }}</td>
+                            <td>
+                                <a class="btn sm outline" href="{% url 'orders:detail' order.id %}">إدارة الطلب</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="card empty">
+            <p>لا توجد طلبات حتى الآن.</p>
+        </div>
+    {% endif %}
+{% endblock %}

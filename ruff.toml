@@ -1,0 +1,9 @@
+line-length = 88
+target-version = "py311"
+
+[lint]
+select = ["E4", "E7", "E9", "F", "I", "SIM", "RUF012"]
+
+[lint.per-file-ignores]
+"catalog/models.py" = ["RUF012"]
+"catalog/migrations/*.py" = ["RUF012"]

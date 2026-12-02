@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% load money %}
+
+{% block title %}لوحة المطور - SEMAR{% endblock %}
+
+{% block content %}
+<div class="auth-wrap" style="max-width:960px;">
+    <h1>لوحة المطور — عمولات المتجر</h1>
+    <p class="muted">الفترة: {{ start|date:'Y-m-d' }} → {{ end|date:'Y-m-d' }} (نهاية الفترة غير شاملة)</p>
+
+    <section class="card" style="margin-bottom:1.4rem;">
+        <h2 style="margin-top:0;">الملخص</h2>
+        <table style="margin:0;box-shadow:none;">
+            <tbody>
+                <tr><th>المستحق</th><td>{{ summary.due|money }} جنيه</td></tr>
+                <tr><th>المدفوع</th><td>{{ summary.paid|money }} جنيه</td></tr>
+                <tr><th>المتبقي</th><td><strong>{{ summary.remaining|money }} جنيه</strong></td></tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section class="card" style="margin-bottom:1.4rem;">
+        <h2 style="margin-top:0;">حسب المتجر</h2>
+        {% if store_summaries %}
+            <div style="overflow-x:auto;">
+                <table style="margin:0;box-shadow:none;">
+                    <thead>
+                        <tr><th>المتجر</th><th>المستحق</th><th>المدفوع</th><th>المتبقي</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for row in store_summaries %}
+                            <tr>
+                                <td>{{ row.store.store_name }}</td>
+                                <td>{{ row.due|money }} جنيه</td>
+                                <td>{{ row.paid|money }} جنيه</td>
+                                <td>{{ row.remaining|money }} جنيه</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="empty">لا توجد مستحقات في هذه الفترة.</p>
+        {% endif %}
+    </section>
+
+    <section class="card" style="margin-bottom:1.4rem;">
+        <h2 style="margin-top:0;">نسبة العمولة</h2>
+        <form method="post" action="{% url 'commissions:dashboard' %}" class="form-narrow">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="rate">
+            <div class="field">
+                <label for="rate_percent">النسبة % (الافتراضية 5%)</label>
+                <input type="number" step="0.01" min="0" max="100"
+                       id="rate_percent" name="rate_percent"
+                       value="{{ store.commission_rate.rate_percent|default:'5.00' }}">
+            </div>
+            <button type="submit">حفظ النسبة</button>
+        </form>
+    </section>
+
+    <section class="card" style="margin-bottom:1.4rem;">
+        <h2 style="margin-top:0;">العمولات المستحقة</h2>
+        {% if commissions %}
+            <div style="overflow-x:auto;">
+                <table style="margin:0;box-shadow:none;">
+                    <thead>
+                        <tr><th>الطلب</th><th>النسبة</th><th>قيمة العمولة</th><th>تاريخ الاستحقاق</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for c in commissions %}
+                            <tr>
+                                <td>{{ c.order.order_number }}</td>
+                                <td>{{ c.rate_percent }}%</td>
+                                <td>{{ c.commission_amount|money }} جنيه</td>
+                                <td>{{ c.created_at|date:'Y-m-d H:i' }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="empty">لا توجد عمولات مستحقة في هذه الفترة.</p>
+        {% endif %}
+    </section>
+
+    <section class="card" style="margin-bottom:1.4rem;">
+        <h2 style="margin-top:0;">تسجيل دفعة</h2>
+        <form method="post" action="{% url 'commissions:dashboard' %}" class="form-narrow">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="payout">
+            <div class="field">
+                <label for="developer">المطور</label>
+                <select id="developer" name="developer" required>
+                    <option value="">اختر مطورًا</option>
+                    {% for d in developers %}
+                        <option value="{{ d.pk }}">{{ d.email }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="field">
+                <label for="amount">المبلغ</label>
+                <input type="number" step="0.01" min="0.01" id="amount" name="amount" required>
+            </div>
+            <div class="field">
+                <label for="period_start">بداية الفترة</label>
+                <input type="date" id="period_start" name="period_start"
+                       value="{{ start|date:'Y-m-d' }}" required>
+            </div>
+            <div class="field">
+                <label for="period_end">نهاية الفترة</label>
+                <input type="date" id="period_end" name="period_end"
+                       value="{{ end|date:'Y-m-d' }}" required>
+            </div>
+            <div class="field">
+                <label for="note">ملاحظة (اختياري)</label>
+                <textarea id="note" name="note" rows="2" maxlength="500"></textarea>
+            </div>
+            <button type="submit">تسجيل الدفعة</button>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2 style="margin-top:0;">الدفعات المسجّلة</h2>
+        {% if payouts %}
+            <div style="overflow-x:auto;">
+                <table style="margin:0;box-shadow:none;">
+                    <thead>
+                        <tr><th>المتجر</th><th>المبلغ</th><th>الفترة</th><th>تاريخ التسجيل</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for p in payouts %}
+                            <tr>
+                                <td>{{ p.store.store_name }}</td>
+                                <td>{{ p.amount|money }} جنيه</td>
+                                <td>{{ p.period_start|date:'Y-m-d' }} → {{ p.period_end|date:'Y-m-d' }}</td>
+                                <td>{{ p.created_at|date:'Y-m-d H:i' }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="empty">لا توجد دفعات مسجّلة في هذه الفترة.</p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

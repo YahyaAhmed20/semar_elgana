@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}المنتجات - إدارة الكتالوج{% endblock %}
+{% block content %}
+    <div style="display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between;margin-bottom:1.2rem;">
+        <h1 style="margin:0;">المنتجات</h1>
+        <a class="btn" href="{% url 'catalog:manage_product_create' %}">إضافة منتج</a>
+    </div>
+
+    {% if products %}
+        <div class="card" style="padding:0;overflow:hidden;">
+            <table style="margin:0;box-shadow:none;border-radius:0;">
+                <thead>
+                    <tr>
+                        <th>الاسم</th>
+                        <th>التصنيف</th>
+                        <th>الخيارات</th>
+                        <th>الصور</th>
+                        <th>الحالة</th>
+                        <th>إجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in products %}
+                        <tr>
+                            <td>
+                                <strong>{{ product.name }}</strong>
+                                {% if product.is_featured %}<span class="muted">• مميز</span>{% endif %}
+                            </td>
+                            <td>{{ product.category.name }}</td>
+                            <td>{{ product.variants.count }}</td>
+                            <td>{{ product.images.count }}</td>
+                            <td>{% if product.is_active %}منشور{% else %}مسودة{% endif %}</td>
+                            <td>
+                                <a class="btn sm outline"
+                                   href="{% url 'catalog:manage_product_update' product.id %}">إدارة</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="card empty">
+            <h2>لا توجد منتجات</h2>
+            <p>أضف منتجًا كمسودة ثم أضف خيار بيع متاحًا.</p>
+            <p><a class="btn" href="{% url 'catalog:manage_product_create' %}">إضافة منتج</a></p>
+        </div>
+    {% endif %}
+
+    <p style="margin-top:1.2rem;"><a class="btn outline" href="{% url 'catalog:manage_dashboard' %}">رجوع</a></p>
+{% endblock %}

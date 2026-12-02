@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% load qty %}
+{% block title %}{{ product.name }} - SEMAR{% endblock %}
+{% block content %}
+    <div class="product-detail">
+        <div class="card">
+            {% if product.images.all %}
+                <div class="grid" style="grid-template-columns:1fr;gap:.8rem;">
+                    {% for image in product.images.all %}
+                        <img src="{{ image.image.url }}" alt="{{ image.alt_text|default:product.name }}"
+                             style="width:100%;height:auto;border-radius:12px;">
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="thumb" style="aspect-ratio:1/1;background:var(--green-light);border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--muted);">
+                    لا توجد صورة
+                </div>
+            {% endif %}
+        </div>
+
+        <div>
+            <span class="cat muted">{{ product.category.name }}</span>
+            <h1 style="margin:.3rem 0 .6rem;">{{ product.name }}</h1>
+            {% if product.description %}
+                <p>{{ product.description }}</p>
+            {% endif %}
+
+            <h2 style="margin-top:1.4rem;">الخيارات المتاحة</h2>
+            {% if product.available_variants %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>الخيار</th>
+                            <th>الوزن / الكمية</th>
+                            <th>السعر</th>
+                            <th>الإضافة للسلة</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for variant in product.available_variants %}
+                            <tr>
+                                <td>{{ variant.option_name }}</td>
+                                <td>{{ variant.quantity_value|qty }} {{ variant.unit }}</td>
+                                <td class="price">{{ variant.sale_price }} جنيه</td>
+                                <td>
+                                    {% if user.role == 'customer' %}
+                                        <form class="inline-form" method="post" action="{% url 'cart:add' %}">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="variant_id" value="{{ variant.id }}">
+                                            <input type="number" name="quantity" value="1" min="0.001" step="0.001"
+                                                   style="max-width:80px;display:inline-block;margin:0;">
+                                            <button type="submit" class="sm">أضف</button>
+                                        </form>
+                                    {% elif user.is_authenticated %}
+                                        <span class="muted" style="font-size:.85rem;">السلة متاحة للعملاء فقط</span>
+                                    {% else %}
+                                        <a class="btn sm outline" href="{% url 'account_login' %}">سجّل الدخول للإضافة</a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <div class="card empty"><p>لا توجد خيارات متاحة للبيع حاليًا.</p></div>
+            {% endif %}
+
+            <p style="margin-top:1.4rem;">
+                <a class="btn outline" href="{% url 'catalog:product_list' %}">رجوع للمتجر</a>
+            </p>
+        </div>
+    </div>
+{% endblock %}

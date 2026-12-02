@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}SEMAR — متجر الخضار والفاكهة الطازجة{% endblock %}
+{% block content %}
+    <section class="hero">
+        <h1>خضار وفاكهة طازجة كل يوم</h1>
+        <p>تسوّق أجود أنواع الخضار والفاكهة الطازجة من SEMAR، بأسعار مناسبة وخيارات أوزان مرنة.</p>
+        <a class="btn" href="{% url 'catalog:product_list' %}">ابدأ التسوق الآن</a>
+    </section>
+
+    {% if categories %}
+        <section class="section">
+            <h2>تسوّق حسب القسم</h2>
+            <div class="grid categories">
+                {% for category in categories %}
+                    <a class="category-card" href="{% url 'catalog:category_products' category.slug %}">
+                        <span class="cat-name">{{ category.name }}</span>
+                    </a>
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+
+    <section class="section">
+        <h2>منتجات مميزة</h2>
+        {% if featured_products %}
+            <div class="grid products">
+                {% for product in featured_products %}
+                    <article class="product-card">
+                        <a class="thumb" href="{% url 'catalog:product_detail' product.slug %}">
+                            {% with image=product.images.first %}
+                                {% if image %}
+                                    <img src="{{ image.image.url }}" alt="{{ product.name }}" loading="lazy">
+                                {% endif %}
+                            {% endwith %}
+                        </a>
+                        <div class="body">
+                            <span class="cat">{{ product.category.name }}</span>
+                            <h3><a href="{% url 'catalog:product_detail' product.slug %}">{{ product.name }}</a></h3>
+                            {% with variant=product.available_variants.0 %}
+                                {% if variant %}
+                                    <span class="price">يبدأ من {{ variant.sale_price }} جنيه</span>
+                                {% endif %}
+                            {% endwith %}
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="card empty">
+                <p>لا توجد منتجات مميزة حاليًا.</p>
+                <p><a class="btn outline" href="{% url 'catalog:product_list' %}">تصفّح كل المنتجات</a></p>
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}

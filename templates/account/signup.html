@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load socialaccount %}
+{% block title %}إنشاء حساب - SEMAR{% endblock %}
+{% block content %}
+    <div class="auth-wrap">
+        <div class="card">
+            <h1>إنشاء حساب جديد</h1>
+            <p class="muted" style="text-align:center;">أنشئ حسابك للبدء في التسوق من SEMAR.</p>
+
+            <form method="post" action="{{ request.get_full_path }}">
+                {% csrf_token %}
+                {% if redirect_field_value %}
+                    <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}">
+                {% endif %}
+
+                {{ form.non_field_errors }}
+
+                {% for field in form %}
+                    <div class="field">
+                        {{ field.label_tag }}
+                        {{ field }}
+                        {% if field.help_text %}
+                            <small class="muted">{{ field.help_text }}</small>
+                        {% endif %}
+                        {% for error in field.errors %}
+                            <div class="alert">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+
+                <button type="submit" class="block" style="margin-top:1rem;">إنشاء الحساب</button>
+            </form>
+
+            <p style="text-align:center;margin-top:1rem;">
+                لديك حساب بالفعل؟ <a href="{% url 'account_login' %}">تسجيل الدخول</a>
+            </p>
+
+            {% get_providers as socialaccount_providers %}
+            {% if socialaccount_providers %}
+                <div class="divider">أو</div>
+                {% for provider in socialaccount_providers %}
+                    <a class="btn outline google-btn"
+                       href="{% provider_login_url provider.id process='signup' %}">
+                        إنشاء حساب باستخدام {{ provider.name }}
+                    </a>
+                {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

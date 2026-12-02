@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}مناطق التوصيل - SEMAR{% endblock %}
+{% block content %}
+    <div style="display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between;margin-bottom:1.2rem;">
+        <h1 style="margin:0;">مناطق التوصيل</h1>
+        {% if can_manage %}
+            <a class="btn" href="{% url 'delivery:create' %}">إضافة منطقة توصيل</a>
+        {% endif %}
+    </div>
+
+    {% if zones %}
+        <div class="card" style="padding:0;overflow:hidden;">
+            <table style="margin:0;box-shadow:none;border-radius:0;">
+                <thead>
+                    <tr>
+                        <th>اسم المنطقة</th>
+                        <th>رسوم التوصيل</th>
+                        <th>الحد الأدنى</th>
+                        <th>الوقت المتوقع</th>
+                        <th>الحالة</th>
+                        {% if can_manage %}<th>الإجراءات</th>{% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for zone in zones %}
+                        <tr>
+                            <td>{{ zone.name }}</td>
+                            <td>{{ zone.delivery_fee }} جنيه</td>
+                            <td>
+                                {% if zone.minimum_order is not None %}{{ zone.minimum_order }} جنيه
+                                {% else %}بدون حد أدنى{% endif %}
+                            </td>
+                            <td>
+                                {% if zone.estimated_delivery_minutes %}{{ zone.estimated_delivery_minutes }} دقيقة
+                                {% else %}غير محدد{% endif %}
+                            </td>
+                            <td>{% if zone.is_active %}نشطة{% else %}غير نشطة{% endif %}</td>
+                            {% if can_manage %}
+                                <td>
+                                    <div style="display:flex;gap:.4rem;flex-wrap:wrap;">
+                                        <a class="btn sm outline" href="{% url 'delivery:update' zone.id %}">تعديل</a>
+                                        {% if zone.is_active %}
+                                            <form class="inline-form" method="post"
+                                                  action="{% url 'delivery:deactivate' zone.id %}">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn sm secondary">تعطيل</button>
+                                            </form>
+                                        {% else %}
+                                            <form class="inline-form" method="post"
+                                                  action="{% url 'delivery:activate' zone.id %}">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn sm">تفعيل</button>
+                                            </form>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            {% endif %}
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="card empty">
+            <p>لا توجد مناطق توصيل مسجلة حتى الآن.</p>
+        </div>
+    {% endif %}
+{% endblock %}

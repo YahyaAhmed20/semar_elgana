@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% load qty %}
+{% block title %}خيارات البيع - {{ product.name }}{% endblock %}
+{% block content %}
+    <div style="display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between;margin-bottom:1.2rem;">
+        <div>
+            <h1 style="margin:0;">خيارات البيع</h1>
+            <p class="muted" style="margin:.3rem 0 0;">المنتج: {{ product.name }}</p>
+        </div>
+        <a class="btn" href="{% url 'catalog:manage_variant_create' product.id %}">إضافة خيار بيع</a>
+    </div>
+
+    {% if product.variants.all %}
+        <div class="card" style="padding:0;overflow:hidden;">
+            <table style="margin:0;box-shadow:none;border-radius:0;">
+                <thead>
+                    <tr>
+                        <th>الخيار</th>
+                        <th>الكمية / الوزن</th>
+                        <th>الوحدة</th>
+                        <th>سعر البيع</th>
+                        <th>التكلفة</th>
+                        <th>الترتيب</th>
+                        <th>الحالة</th>
+                        <th>إجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for variant in product.variants.all %}
+                        <tr>
+                            <td><strong>{{ variant.option_name }}</strong></td>
+                            <td>{{ variant.quantity_value|qty }}</td>
+                            <td>{{ variant.unit }}</td>
+                            <td class="price">{{ variant.sale_price }}</td>
+                            <td>{{ variant.cost_price|default:"—" }}</td>
+                            <td>{{ variant.display_order }}</td>
+                            <td>{% if variant.is_available %}متاح{% else %}معطّل{% endif %}</td>
+                            <td>
+                                <div style="display:flex;gap:.4rem;flex-wrap:wrap;">
+                                    <a class="btn sm outline"
+                                       href="{% url 'catalog:manage_variant_update' variant.id %}">تعديل</a>
+                                    <form class="inline-form" method="post"
+                                          action="{% url 'catalog:manage_variant_toggle' variant.id %}">
+                                        {% csrf_token %}
+                                        {% if variant.is_available %}
+                                            <button type="submit" class="btn sm secondary">تعطيل</button>
+                                        {% else %}
+                                            <button type="submit" class="btn sm">تفعيل</button>
+                                        {% endif %}
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="card empty">
+            <h2>لا توجد خيارات بيع</h2>
+            <p>أضف خيار بيع واحدًا على الأقل (الوزن والسعر) قبل نشر المنتج.</p>
+            <p><a class="btn" href="{% url 'catalog:manage_variant_create' product.id %}">إضافة خيار بيع</a></p>
+        </div>
+    {% endif %}
+
+    <p style="margin-top:1.2rem;">
+        <a class="btn outline" href="{% url 'catalog:manage_product_update' product.id %}">رجوع للمنتج</a>
+    </p>
+{% endblock %}

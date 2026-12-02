@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}إنشاء حساب - SEMAR{% endblock %}
+{% block content %}
+    <div class="auth-wrap">
+        <div class="card">
+            <h1>إنشاء حساب جديد</h1>
+            <p class="muted" style="text-align:center;">أنشئ حسابك للبدء في التسوق من SEMAR.</p>
+
+            <form method="post">
+                {% csrf_token %}
+                {{ form.non_field_errors }}
+
+                {% for field in form %}
+                    <div class="field">
+                        {{ field.label_tag }}
+                        {{ field }}
+                        {% if field.help_text %}
+                            <small class="muted">{{ field.help_text }}</small>
+                        {% endif %}
+                        {% for error in field.errors %}
+                            <div class="alert">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+
+                <button type="submit" class="block" style="margin-top:1rem;">إنشاء الحساب</button>
+            </form>
+
+            <p style="text-align:center;margin-top:1rem;">
+                لديك حساب بالفعل؟ <a href="{% url 'accounts:login' %}">تسجيل الدخول</a>
+            </p>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% load qty %}
+{% block title %}{% if product %}إدارة المنتج{% else %}إضافة منتج{% endif %} - SEMAR{% endblock %}
+{% block content %}
+    <div class="auth-wrap" style="max-width:640px;">
+        <div class="card">
+            <h1 style="text-align:center;">{% if product %}إدارة المنتج{% else %}إضافة منتج (مسودة){% endif %}</h1>
+
+            <form method="post">
+                {% csrf_token %}
+
+                <div class="field">
+                    <label for="name">اسم المنتج</label>
+                    <input type="text" id="name" name="name" required
+                           value="{% if form_data %}{{ form_data.name }}{% elif product %}{{ product.name }}{% endif %}">
+                </div>
+
+                <div class="field">
+                    <label for="slug">الرابط المختصر (اختياري)</label>
+                    <input type="text" id="slug" name="slug"
+                           value="{% if form_data %}{{ form_data.slug }}{% elif product %}{{ product.slug }}{% endif %}"
+                           placeholder="يُنشأ تلقائيًا إن تُرك فارغًا">
+                </div>
+
+                <div class="field">
+                    <label for="category">التصنيف</label>
+                    <select id="category" name="category" required>
+                        <option value="">اختر التصنيف</option>
+                        {% for cat in categories %}
+                            <option value="{{ cat.id }}"
+                                {% if form_data and form_data.category == cat.id|stringformat:"s" %}selected
+                                {% elif not form_data and product and product.category_id == cat.id %}selected
+                                {% endif %}>
+                                {{ cat.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="description">الوصف (اختياري)</label>
+                    <textarea id="description" name="description">{% if form_data %}{{ form_data.description }}{% elif product %}{{ product.description }}{% endif %}</textarea>
+                </div>
+
+                <div class="field">
+                    <label for="display_order">ترتيب العرض</label>
+                    <input type="number" id="display_order" name="display_order" min="0"
+                           value="{% if form_data %}{{ form_data.display_order }}{% elif product %}{{ product.display_order }}{% else %}0{% endif %}">
+                </div>
+
+                <div class="field" style="display:flex;align-items:center;gap:.5rem;">
+                    <input type="checkbox" id="is_featured" name="is_featured" style="width:auto;margin:0;"
+                           {% if form_data %}
+                               {% if form_data.is_featured %}checked{% endif %}
+                           {% elif product and product.is_featured %}checked{% endif %}>
+                    <label for="is_featured" style="margin:0;font-weight:600;">منتج مميز</label>
+                </div>
+
+                {% if product %}
+                    <div class="field" style="display:flex;align-items:center;gap:.5rem;">
+                        <input type="checkbox" id="is_active" name="is_active" style="width:auto;margin:0;"
+                               {% if form_data %}
+                                   {% if form_data.is_active %}checked{% endif %}
+                               {% elif product.is_active %}checked{% endif %}>
+                        <label for="is_active" style="margin:0;font-weight:600;">منشور</label>
+                    </div>
+                    <p class="muted" style="margin:.2rem 0 0;font-size:.85rem;">
+                        لا يمكن النشر دون وجود خيار بيع متاح واحد على الأقل.
+                    </p>
+                {% endif %}
+
+                <div style="display:flex;gap:.6rem;margin-top:1.2rem;">
+                    <button type="submit">حفظ</button>
+                    <a class="btn outline" href="{% url 'catalog:manage_product_list' %}">إلغاء</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% if product %}
+        <section class="section">
+            <div style="display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;justify-content:space-between;">
+                <h2 style="margin:0;">خيارات البيع والأوزان والأسعار</h2>
+                <div style="display:flex;gap:.5rem;flex-wrap:wrap;">
+                    <a class="btn sm outline"
+                       href="{% url 'catalog:manage_variant_list' product.id %}">إدارة خيارات البيع</a>
+                    <a class="btn sm" href="{% url 'catalog:manage_variant_create' product.id %}">إضافة خيار</a>
+                </div>
+            </div>
+
+            {% if product.variants.all %}
+                <div class="card" style="padding:0;overflow:hidden;">
+                    <table style="margin:0;box-shadow:none;border-radius:0;">
+                        <thead>
+                            <tr>
+                                <th>الخيار</th>
+                                <th>الكمية</th>
+                                <th>الوحدة</th>
+                                <th>سعر البيع</th>
+                                <th>التكلفة</th>
+                                <th>متاح</th>
+                                <th>إجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for variant in product.variants.all %}
+                                <tr>
+                                    <td>{{ variant.option_name }}</td>
+                                    <td>{{ variant.quantity_value|qty }}</td>
+                                    <td>{{ variant.unit }}</td>
+                                    <td class="price">{{ variant.sale_price }}</td>
+                                    <td>{{ variant.cost_price|default:"—" }}</td>
+                                    <td>{% if variant.is_available %}نعم{% else %}لا{% endif %}</td>
+                                    <td>
+                                        <a class="btn sm outline"
+                                           href="{% url 'catalog:manage_variant_update' variant.id %}">تعديل</a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="card empty"><p>لا توجد خيارات بيع بعد.</p></div>
+            {% endif %}
+        </section>
+
+        <section class="section">
+            <div style="display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between;">
+                <h2 style="margin:0;">صور المنتج</h2>
+                <a class="btn sm" href="{% url 'catalog:manage_image_create' product.id %}">إضافة صورة</a>
+            </div>
+
+            {% if product.images.all %}
+                <div class="grid products">
+                    {% for image in product.images.all %}
+                        <article class="card" style="padding:.6rem;">
+                            <img src="{{ image.image.url }}" alt="{{ image.alt_text|default:product.name }}"
+                                 style="width:100%;height:auto;border-radius:8px;">
+                            <p class="muted" style="margin:.4rem 0 0;">ترتيب: {{ image.display_order }}</p>
+                            <div style="display:flex;gap:.4rem;margin-top:.5rem;">
+                                <a class="btn sm outline"
+                                   href="{% url 'catalog:manage_image_update' image.id %}">تعديل</a>
+                                <form class="inline-form" method="post"
+                                      action="{% url 'catalog:manage_image_delete' image.id %}"
+                                      onsubmit="return confirm('حذف الصورة نهائيًا؟');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn sm secondary">حذف</button>
+                                </form>
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="card empty"><p>لا توجد صور بعد.</p></div>
+            {% endif %}
+        </section>
+    {% endif %}
+
+    <p style="margin-top:1.2rem;"><a class="btn outline" href="{% url 'catalog:manage_product_list' %}">رجوع للمنتجات</a></p>
+{% endblock %}

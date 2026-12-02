@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}تفاصيل المصروف - SEMAR{% endblock %}
+{% block content %}
+    <h1>تفاصيل المصروف</h1>
+
+    <table>
+        <tbody>
+            <tr><th>التصنيف</th><td>{{ expense.category }}</td></tr>
+            <tr><th>الوصف</th><td>{{ expense.description }}</td></tr>
+            <tr><th>المبلغ</th><td>{{ expense.amount }} جنيه</td></tr>
+            <tr><th>التاريخ</th><td>{{ expense.expense_date }}</td></tr>
+            <tr><th>ملاحظات</th><td>{{ expense.notes|default:"—" }}</td></tr>
+            <tr><th>الحالة</th><td>{% if expense.is_archived %}مؤرشف{% else %}نشط{% endif %}</td></tr>
+            <tr><th>تاريخ الإنشاء</th><td>{{ expense.created_at }}</td></tr>
+        </tbody>
+    </table>
+
+    <p>
+        <a class="btn secondary" href="{% url 'expenses:list' %}">رجوع</a>
+        {% if not expense.is_archived %}
+            <a class="btn secondary" href="{% url 'expenses:update' expense.id %}">تعديل</a>
+            <form class="inline-form" method="post" action="{% url 'expenses:archive' expense.id %}">
+                {% csrf_token %}
+                <button type="submit">أرشفة</button>
+            </form>
+        {% endif %}
+    </p>
+{% endblock %}

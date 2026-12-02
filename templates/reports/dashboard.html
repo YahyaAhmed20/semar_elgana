@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% load money %}
+{% block title %}التقارير - SEMAR{% endblock %}
+{% block content %}
+    <h1>التقارير المالية</h1>
+
+    {% if error %}
+        <div class="alert">{{ error }}</div>
+    {% endif %}
+
+    <form method="get" action="{% url 'reports:dashboard' %}">
+        <label for="start">من تاريخ</label>
+        <input type="date" id="start" name="start" value="{{ start|date:'Y-m-d' }}">
+
+        <label for="end">إلى تاريخ</label>
+        <input type="date" id="end" name="end" value="{{ end|date:'Y-m-d' }}">
+
+        <p><button type="submit">عرض التقرير</button></p>
+    </form>
+
+    {% if sales %}
+        <section class="card">
+            <h2>الملخص المالي</h2>
+            <table>
+                <thead>
+                    <tr><th>المؤشر</th><th>القيمة</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>إجمالي مبيعات الفترة</td><td>{{ sales.gross_sales }} جنيه</td></tr>
+                    <tr><td>قيمة مرتجعات الفترة</td><td>{{ returns.returns_value }} جنيه</td></tr>
+                    <tr><td>صافي مبيعات الفترة (بعد مرتجعات الفترة فقط)</td><td>{{ profit.net_sales }} جنيه</td></tr>
+                    <tr><td>تكلفة البضاعة المباعة (الصافي المعروف)</td><td>{{ cogs.net_cogs_known }} جنيه</td></tr>
+                    <tr><td>المصروفات</td><td>{{ expenses.total_expenses }} جنيه</td></tr>
+                    <tr><td><strong>الربح التقديري</strong></td><td><strong>{{ profit.estimated_profit }} جنيه</strong></td></tr>
+                </tbody>
+            </table>
+            <p class="muted" style="margin:.6rem 0 0;font-size:.85rem;">
+                تُحتسب المؤشرات حسب تاريخ حدوث كل عملية: المبيعات عند تسليم الطلب، المرتجعات عند فحصها،
+                إعادة التخزين عند حركة المخزون، الاستردادات عند تنفيذها ووصولها إلى «منفّذ»، والمصروفات حسب تاريخ المصروف.
+                لذلك قد تشمل مرتجعات الفترة مبيعات من فترات سابقة، ولا تُعدَّل مبيعات الفترات السابقة عند حدوث مرتجع لاحق.
+                رسوم التوصيل مؤشر منفصل خارج الربح.
+            </p>
+        </section>
+
+        <section class="card">
+            <h2>عمولة المطور (مؤشر منفصل)</h2>
+            <table>
+                <thead>
+                    <tr><th>المؤشر</th><th>القيمة</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>عمولة المطور المستحقة</td><td>{{ commission.due|money }} جنيه</td></tr>
+                    <tr><td>عمولة المطور المدفوعة</td><td>{{ commission.paid|money }} جنيه</td></tr>
+                    <tr><td>المتبقي</td><td>{{ commission.remaining|money }} جنيه</td></tr>
+                </tbody>
+            </table>
+            <p class="muted" style="margin:.6rem 0 0;font-size:.85rem;">
+                العمولة تُستحق عند تسليم الطلب فقط، وتُحسب على قيمة المنتجات (الشحن مستبعد)، وهي مؤشر منفصل لا يُخصم من الربح أعلاه.
+            </p>
+        </section>
+
+        <section class="card">
+            <h2>تفاصيل المؤشرات</h2>
+            <table>
+                <thead>
+                    <tr><th>المؤشر</th><th>القيمة</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>عدد الطلبات المسلّمة</td><td>{{ sales.delivered_orders }}</td></tr>
+                    <tr><td>عدد المرتجعات المفحوصة</td><td>{{ returns.inspections }}</td></tr>
+                    <tr><td>المبالغ المستردة (SETTLED)</td><td>{{ refunds.refunds_settled }} جنيه</td></tr>
+                    <tr><td>عدد المصروفات</td><td>{{ expenses.expenses_count }}</td></tr>
+                    <tr><td>رسوم التوصيل (مؤشر منفصل، خارج الربح)</td><td>{{ delivery_fees.delivery_fees }} جنيه</td></tr>
+                    <tr><td>عدد الطلبات المسلّمة برسوم توصيل (> 0)</td><td>{{ delivery_fees.delivered_orders }}</td></tr>
+                </tbody>
+            </table>
+        </section>
+    {% endif %}
+{% endblock %}

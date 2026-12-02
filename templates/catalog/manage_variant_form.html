@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% load qty %}
+{% block title %}{% if variant %}تعديل خيار بيع{% else %}إضافة خيار بيع{% endif %} - SEMAR{% endblock %}
+{% block content %}
+    <div class="auth-wrap" style="max-width:560px;">
+        <div class="card">
+            <h1 style="text-align:center;">{% if variant %}تعديل خيار بيع{% else %}إضافة خيار بيع{% endif %}</h1>
+            <p class="muted" style="text-align:center;">المنتج: {{ product.name }}</p>
+
+            <form method="post">
+                {% csrf_token %}
+
+                <div class="field">
+                    <label for="option_name">اسم الخيار</label>
+                    <input type="text" id="option_name" name="option_name" required
+                           value="{% if form_data %}{{ form_data.option_name }}{% elif variant %}{{ variant.option_name }}{% endif %}"
+                           placeholder="مثال: 1kg / حبة">
+                </div>
+
+                <div class="field">
+                    <label for="quantity_value">الكمية أو الوزن</label>
+                    <input type="number" id="quantity_value" name="quantity_value" step="0.001" min="0.001" required
+                           value="{% if form_data %}{{ form_data.quantity_value }}{% elif variant %}{{ variant.quantity_value|qty }}{% endif %}">
+                </div>
+
+                <div class="field">
+                    <label for="unit">الوحدة</label>
+                    <input type="text" id="unit" name="unit" required
+                           value="{% if form_data %}{{ form_data.unit }}{% elif variant %}{{ variant.unit }}{% endif %}"
+                           placeholder="kg / حبة / كرتونة">
+                </div>
+
+                <div class="field">
+                    <label for="sale_price">سعر البيع</label>
+                    <input type="number" id="sale_price" name="sale_price" step="0.01" min="0" required
+                           value="{% if form_data %}{{ form_data.sale_price }}{% elif variant %}{{ variant.sale_price }}{% endif %}">
+                </div>
+
+                <div class="field">
+                    <label for="cost_price">تكلفة الشراء (اختياري)</label>
+                    <input type="number" id="cost_price" name="cost_price" step="0.01" min="0"
+                           value="{% if form_data %}{{ form_data.cost_price }}{% elif variant and variant.cost_price %}{{ variant.cost_price }}{% endif %}">
+                </div>
+
+                <div class="field">
+                    <label for="display_order">ترتيب العرض</label>
+                    <input type="number" id="display_order" name="display_order" min="0"
+                           value="{% if form_data %}{{ form_data.display_order }}{% elif variant %}{{ variant.display_order }}{% else %}0{% endif %}">
+                </div>
+
+                <div class="field" style="display:flex;align-items:center;gap:.5rem;">
+                    <input type="checkbox" id="is_available" name="is_available" style="width:auto;margin:0;"
+                           {% if form_data %}
+                               {% if form_data.is_available %}checked{% endif %}
+                           {% elif variant and variant.is_available %}checked
+                           {% elif not variant %}checked{% endif %}>
+                    <label for="is_available" style="margin:0;font-weight:600;">متاح للبيع</label>
+                </div>
+
+                <div style="display:flex;gap:.6rem;margin-top:1.2rem;">
+                    <button type="submit">حفظ</button>
+                    <a class="btn outline"
+                       href="{% url 'catalog:manage_product_update' product.id %}">إلغاء</a>
+                </div>
+            </form>
+        </div>
+    </div>
+{% endblock %}

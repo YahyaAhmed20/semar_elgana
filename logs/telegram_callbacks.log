@@ -1,0 +1,23 @@
+2026-12-01 11:36:50,976 INFO loop started (limit=100 timeout=0 sleep=0.0)
+2026-12-01 11:36:50,976 INFO loop stopped (KeyboardInterrupt)
+2026-12-01 11:36:50,976 INFO loop started (limit=100 timeout=0 sleep=0.0)
+2026-12-01 11:36:50,976 ERROR loop iteration failed (failures=1); retrying in 0.0s
+Traceback (most recent call last):
+  File "D:\desktop\semar\src\notifications\management\commands\process_telegram_callbacks.py", line 104, in handle
+    processed = process_telegram_callbacks(
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python311\Lib\unittest\mock.py", line 1118, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python311\Lib\unittest\mock.py", line 1122, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\hp\AppData\Local\Programs\Python\Python311\Lib\unittest\mock.py", line 1181, in _execute_mock_call
+    raise result
+RuntimeError: boom
+2026-12-01 11:36:50,976 INFO loop stopped (KeyboardInterrupt)
+2026-12-01 11:36:50,993 INFO single-run processed=2
+2026-12-01 13:03:16,823 INFO single-run processed=7 connected=True
+2026-12-01 21:36:47,550 INFO loop started (limit=100 timeout=25 sleep=1.0)
+2026-12-02 08:42:21,988 INFO loop started (limit=100 timeout=25 sleep=1.0)
+2026-12-02 08:55:30,756 INFO heartbeat iteration=30

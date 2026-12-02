@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}تم إلغاء تسجيل الدخول - SEMAR{% endblock %}
+{% block content %}
+    <div class="auth-wrap">
+        <div class="card">
+            <h1 style="text-align:center;">تم إلغاء تسجيل الدخول</h1>
+            <p class="muted" style="text-align:center;">
+                لقد اخترت إلغاء تسجيل الدخول باستخدام حسابك الخارجي.
+                إذا كان هذا خطأً يمكنك <a href="{% url 'account_login' %}">تسجيل الدخول</a> مجددًا.
+            </p>
+            <p style="text-align:center;">
+                <a class="btn" href="{% url 'account_login' %}">العودة إلى تسجيل الدخول</a>
+            </p>
+        </div>
+    </div>
+{% endblock %}

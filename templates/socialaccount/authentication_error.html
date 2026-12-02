@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}تعذّر تسجيل الدخول الخارجي - SEMAR{% endblock %}
+{% block content %}
+    <div class="auth-wrap">
+        <div class="card">
+            <h1 style="text-align:center;">تعذّر تسجيل الدخول عبر {{ provider.name|default:"Google" }}</h1>
+            <p class="muted" style="text-align:center;">
+                حدث خطأ أثناء محاولة تسجيل الدخول باستخدام حسابك الخارجي.
+                يرجى المحاولة مرة أخرى.
+            </p>
+            <p style="text-align:center;">
+                <a class="btn" href="{% url 'account_login' %}">حاول مجددًا</a>
+            </p>
+        </div>
+    </div>
+{% endblock %}

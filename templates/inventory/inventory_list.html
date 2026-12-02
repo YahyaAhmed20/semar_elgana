@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% load qty %}
+{% block title %}إدارة المخزون - SEMAR{% endblock %}
+{% block content %}
+    <div style="display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between;margin-bottom:1.2rem;">
+        <div>
+            <h1 style="margin:0;">إدارة المخزون</h1>
+            <p class="muted" style="margin:.3rem 0 0;">متابعة الأرصدة وحدود التنبيه وحركات المخزون.</p>
+        </div>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap;">
+            <a class="btn" href="{% url 'inventory:movement_create' %}">تسجيل حركة مخزون</a>
+            <a class="btn outline" href="{% url 'inventory:movements' %}">سجل الحركات</a>
+        </div>
+    </div>
+
+    <form method="get" class="card" style="display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;">
+        <input type="search" name="search" value="{{ search }}"
+               placeholder="اسم المنتج أو الخيار أو القسم"
+               style="flex:1;min-width:220px;margin:0;">
+        <label style="display:flex;align-items:center;gap:.4rem;margin:0;font-weight:600;">
+            <input type="checkbox" name="low_stock" value="1" style="width:auto;margin:0;"
+                   {% if low_stock_only %}checked{% endif %}>
+            المخزون المنخفض فقط
+        </label>
+        <button type="submit">بحث</button>
+        <a class="btn outline" href="{% url 'inventory:list' %}">إعادة ضبط</a>
+    </form>
+
+    {% if inventory_items %}
+        <div class="card" style="padding:0;overflow:hidden;margin-top:1.2rem;">
+            <table style="margin:0;box-shadow:none;border-radius:0;">
+                <thead>
+                    <tr>
+                        <th>المنتج</th>
+                        <th>الخيار</th>
+                        <th>الوحدة</th>
+                        <th>الرصيد الحالي</th>
+                        <th>حد التنبيه وتعديله</th>
+                        <th>الحالة</th>
+                        <th>آخر تحديث</th>
+                        <th>الحركات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in inventory_items %}
+                        <tr>
+                            <td>{{ item.product.name }}</td>
+                            <td>{{ item.option_name }}</td>
+                            <td>{{ item.unit }}</td>
+                            <td><strong>{{ item.stock_quantity|qty }}</strong></td>
+                            <td>
+                                <form class="inline-form" method="post"
+                                      action="{% url 'inventory:threshold_update' item.pk %}">
+                                    {% csrf_token %}
+                                    <input type="number" name="low_stock_threshold" min="0" step="0.001"
+                                           value="{{ item.low_stock_threshold|qty }}" required
+                                           style="max-width:90px;display:inline-block;margin:0;">
+                                    <button type="submit" class="btn sm secondary">تحديث الحد</button>
+                                </form>
+                            </td>
+                            <td>
+                                {% if item.is_low_stock %}
+                                    <span class="btn sm" style="background:var(--danger);cursor:default;">مخزون منخفض</span>
+                                {% else %}
+                                    <span class="btn sm" style="background:var(--green);cursor:default;">متوفر</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ item.stock_updated_at|date:"Y-m-d H:i"|default:"-" }}</td>
+                            <td>
+                                <a class="btn sm outline"
+                                   href="{% url 'inventory:movements' %}?variant_id={{ item.pk }}">عرض الحركات</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="card empty" style="margin-top:1.2rem;">
+            <p>لا توجد منتجات أو خيارات مطابقة للبحث.</p>
+        </div>
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% load l10n %}
+{% load qty %}
+{% block title %}إتمام الطلب - SEMAR{% endblock %}
+{% block content %}
+    <div class="auth-wrap" style="max-width:760px;">
+        <h1 style="text-align:center;">إتمام الطلب</h1>
+
+        <section class="card" style="margin-bottom:1.4rem;">
+            <h2 style="margin-top:0;">ملخص السلة</h2>
+
+            {% if available_items %}
+                <div style="overflow-x:auto;">
+                    <table style="margin:0;box-shadow:none;">
+                        <thead>
+                            <tr>
+                                <th>المنتج</th>
+                                <th>الكمية والوحدة</th>
+                                <th>سعر الوحدة</th>
+                                <th>الإجمالي</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in available_items %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ item.variant.product.name }}</strong>
+                                        <div class="muted" style="font-size:.85rem;">{{ item.variant.option_name }}</div>
+                                        {% if item.stock_warning %}
+                                            <div class="alert" style="margin-top:.5rem;">
+                                                <strong>تنبيه بخصوص المخزون:</strong>
+                                                الكمية المطلوبة {{ item.quantity|qty }} {{ item.variant.unit }}،
+                                                بينما المتاح حاليًا {{ item.stock_quantity|qty }} {{ item.variant.unit }}.
+                                                يمكنك تأكيد الطلب، لكن قد لا تتوفر الكمية كاملة.
+                                            </div>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ item.quantity|qty }} {{ item.variant.unit }}</td>
+                                    <td>{{ item.unit_price|unlocalize }} جنيه / {{ item.variant.unit }}</td>
+                                    <td class="price">{{ item.line_total|unlocalize }} جنيه</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <p style="text-align:left;margin-bottom:0;">
+                    إجمالي المنتجات:
+                    <strong>{{ subtotal|unlocalize }} جنيه</strong>
+                </p>
+            {% else %}
+                <div class="empty" style="padding:1.5rem 0;">
+                    <p>لا توجد منتجات متاحة للشراء في السلة.</p>
+                    <p><a class="btn outline" href="{% url 'cart:detail' %}">العودة إلى السلة</a></p>
+                </div>
+            {% endif %}
+
+            {% if unavailable_items %}
+                <div class="alert" style="margin-top:1rem;">
+                    <strong>منتجات غير متاحة:</strong>
+                    <ul style="margin:.4rem 0 0;">
+                        {% for item in unavailable_items %}
+                            <li>{{ item.variant.product.name }} - {{ item.variant.option_name }}</li>
+                        {% endfor %}
+                    </ul>
+                    يرجى العودة إلى السلة وحذف المنتجات غير المتاحة.
+                </div>
+            {% endif %}
+        </section>
+
+        <section class="card">
+            <h2 style="margin-top:0;">عنوان التوصيل</h2>
+
+            {% if addresses %}
+                <form method="post" action="{% url 'orders:checkout' %}">
+                    {% csrf_token %}
+
+                    <div class="field">
+                        <label for="address_id">اختر عنوان التوصيل</label>
+                        <select name="address_id" id="address_id" required>
+                            <option value="">اختر عنوانًا</option>
+                            {% for address in addresses %}
+                                <option value="{{ address.id }}">
+                                    {{ address.recipient_name }} - {{ address.phone }} - {{ address.address_details }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="customer_notes">ملاحظات الطلب (اختياري)</label>
+                        <textarea name="customer_notes" id="customer_notes" rows="3" maxlength="2000"></textarea>
+                    </div>
+
+                    <div class="card" style="background:var(--green-light);border:none;margin:.6rem 0 1rem;">
+                        <p style="margin:0;"><strong>طريقة الدفع:</strong> نقدًا عند الاستلام</p>
+                        <p class="muted" style="margin:.3rem 0 0;font-size:.9rem;">
+                            سيُسجَّل الطلب بحالة «Pending Confirmation» بإجمالي المنتجات فقط.
+                            يتواصل معك موظف المحل لتأكيد الطلب والاتفاق على رسوم التوصيل والإجمالي النهائي.
+                        </p>
+                    </div>
+
+                    <button type="submit" class="block"
+                            {% if not available_items or unavailable_items %}disabled{% endif %}>
+                        تأكيد الطلب
+                    </button>
+                </form>
+            {% else %}
+                <div class="empty" style="padding:1.5rem 0;">
+                    <p>لا يوجد لديك عنوان توصيل نشط متاح حاليًا.</p>
+                    <p>أضف عنوانًا صالحًا قبل إتمام الطلب.</p>
+                    <p><a class="btn" href="{% url 'customers:create' %}">إضافة عنوان</a></p>
+                </div>
+            {% endif %}
+        </section>
+
+        <p style="text-align:center;margin-top:1.4rem;">
+            <a class="btn outline" href="{% url 'cart:detail' %}">العودة إلى السلة</a>
+        </p>
+    </div>
+{% endblock %}

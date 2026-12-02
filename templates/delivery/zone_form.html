@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }} - SEMAR{% endblock %}
+{% block content %}
+    <div class="auth-wrap" style="max-width:560px;">
+        <div class="card">
+            <h1 style="text-align:center;">{{ page_title }}</h1>
+
+            <form method="post">
+                {% csrf_token %}
+
+                <div class="field">
+                    <label for="name">اسم المنطقة</label>
+                    <input type="text" id="name" name="name" maxlength="150" required
+                           value="{% if form_data %}{{ form_data.name }}{% elif zone %}{{ zone.name }}{% endif %}">
+                </div>
+
+                <div class="field">
+                    <label for="delivery_fee">رسوم التوصيل (جنيه)</label>
+                    <input type="number" id="delivery_fee" name="delivery_fee" min="0" step="0.01" required
+                           value="{% if form_data %}{{ form_data.delivery_fee }}{% elif zone %}{{ zone.delivery_fee }}{% endif %}">
+                </div>
+
+                <div class="field">
+                    <label for="minimum_order">الحد الأدنى للطلب (جنيه)</label>
+                    <input type="number" id="minimum_order" name="minimum_order" min="0" step="0.01"
+                           value="{% if form_data %}{{ form_data.minimum_order }}{% elif zone %}{{ zone.minimum_order }}{% endif %}">
+                </div>
+
+                <div class="field">
+                    <label for="estimated_delivery_minutes">وقت التوصيل المتوقع (بالدقائق)</label>
+                    <input type="number" id="estimated_delivery_minutes" name="estimated_delivery_minutes" min="1" step="1"
+                           value="{% if form_data %}{{ form_data.estimated_delivery_minutes }}{% elif zone %}{{ zone.estimated_delivery_minutes }}{% endif %}">
+                </div>
+
+                <div style="display:flex;gap:.6rem;margin-top:1.2rem;">
+                    <button type="submit">حفظ</button>
+                    <a class="btn outline" href="{% url 'delivery:list' %}">إلغاء</a>
+                </div>
+            </form>
+        </div>
+    </div>
+{% endblock %}
