@@ -1,4 +1,5 @@
 import logging
+import time
 
 from django.conf import settings
 from django.core.management.base import BaseCommand
@@ -6,6 +7,8 @@ from django.core.management.base import BaseCommand
 from notifications.services import process_due_telegram_logs
 
 logger = logging.getLogger(__name__)
+
+_BACKOFF_CAP_SECONDS = 60.0
 
 
 class Command(BaseCommand):
@@ -24,6 +27,17 @@ class Command(BaseCommand):
             default=None,
             help="Override the maximum attempts per log.",
         )
+        parser.add_argument(
+            "--loop",
+            action="store_true",
+            help="Run continuously, processing due logs every cycle.",
+        )
+        parser.add_argument(
+            "--sleep",
+            type=float,
+            default=5.0,
+            help="Base seconds to pause between cycles in --loop mode.",
+        )
 
     def handle(self, *args, **options):
         limit = options["limit"]
@@ -34,11 +48,57 @@ class Command(BaseCommand):
                 getattr(settings, "TELEGRAM_MAX_ATTEMPTS", 5)
             )
 
-        processed = process_due_telegram_logs(
-            limit=limit,
-            max_attempts=max_attempts,
-        )
+        if not options["loop"]:
+            processed = process_due_telegram_logs(
+                limit=limit,
+                max_attempts=max_attempts,
+            )
 
-        self.stdout.write(
-            f"Processed {processed} Telegram delivery log(s)."
-        )
+            self.stdout.write(
+                f"Processed {processed} Telegram delivery log(s)."
+            )
+            return
+
+        base_sleep = max(0.0, float(options["sleep"]))
+
+        self.stdout.write("Telegram retry worker started (loop mode).")
+
+        failures = 0
+
+        try:
+            while True:
+                try:
+                    processed = process_due_telegram_logs(
+                        limit=limit,
+                        max_attempts=max_attempts,
+                    )
+
+                    failures = 0
+
+                    if processed:
+                        self.stdout.write(
+                            f"Processed {processed} Telegram delivery log(s)."
+                        )
+
+                except Exception:
+                    failures += 1
+                    logger.exception(
+                        "Telegram retry cycle failed (failures=%s)",
+                        failures,
+                    )
+
+                    if base_sleep:
+                        delay = min(
+                            base_sleep * (2 ** failures),
+                            _BACKOFF_CAP_SECONDS,
+                        )
+                    else:
+                        delay = _BACKOFF_CAP_SECONDS
+
+                    time.sleep(delay)
+                    continue
+
+                time.sleep(base_sleep)
+
+        except KeyboardInterrupt:
+            self.stdout.write("Telegram retry worker stopped.")

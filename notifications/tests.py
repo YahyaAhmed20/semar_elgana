@@ -1,3 +1,4 @@
+import json
 import logging
 from datetime import timedelta
 from unittest.mock import patch
@@ -5,6 +6,7 @@ from unittest.mock import patch
 import requests
 from django.contrib.auth import get_user_model
 from django.core.exceptions import PermissionDenied
+from django.core.management import call_command
 from django.http import HttpResponse
 from django.test import TestCase, override_settings
 from django.urls import reverse
@@ -1115,3 +1117,490 @@ def telegram_build_delivered(order_id):
     from .telegram import build_delivered_keyboard
 
     return build_delivered_keyboard(order_id)
+
+
+@override_settings(
+    TELEGRAM_BOT_TOKEN="TEST_TOKEN",
+    TELEGRAM_CHAT_ID="555",
+    TELEGRAM_WEBHOOK_SECRET_TOKEN="webhook-secret",
+    TELEGRAM_WEBHOOK_PATH_TOKEN="webhook-path",
+)
+class TelegramWebhookViewTests(TestCase):
+    """Webhook endpoint reusing handle_telegram_callback (no parallel logic)."""
+
+    def setUp(self):
+        self.owner = User.objects.create_user(
+            email="hook-owner@example.com",
+            password="TestPass123!",
+            role=UserRole.STORE_OWNER,
+        )
+        self.customer = User.objects.create_user(
+            email="hook-customer@example.com",
+            password="TestPass123!",
+            role=UserRole.CUSTOMER,
+        )
+        CustomerProfile.objects.create(
+            user=self.customer,
+            display_name="Hook Customer",
+        )
+        self.zone = DeliveryZone.objects.create(
+            name="Hook Zone",
+            delivery_fee="20.00",
+            minimum_order="0.00",
+            estimated_delivery_minutes=30,
+        )
+        self.address = Address.objects.create(
+            user=self.customer,
+            recipient_name="Hook Recipient",
+            phone="01000000000",
+            delivery_zone=self.zone,
+            address_details="Hook Address",
+            is_active=True,
+        )
+        category = Category.objects.create(
+            name="Hook Category",
+            slug="hook-category",
+            is_active=True,
+        )
+        product = Product.objects.create(
+            name="Hook Product",
+            slug="hook-product",
+            category=category,
+            is_active=True,
+        )
+        variant = ProductVariant.objects.create(
+            product=product,
+            option_name="1 Kilogram",
+            quantity_value="1.000",
+            unit="kg",
+            sale_price="100.00",
+            cost_price="70.00",
+            is_available=True,
+        )
+        cart = Cart.objects.create(
+            user=self.customer,
+            status=Cart.Status.ACTIVE,
+        )
+        CartItem.objects.create(cart=cart, variant=variant, quantity=1)
+
+    def _order(self):
+        return checkout(user=self.customer, address_id=self.address.pk)
+
+    def _url(self, path_token="webhook-path"):
+        return reverse(
+            "notifications:webhook",
+            kwargs={"path_token": path_token},
+        )
+
+    def _callback(self, order, action, *, from_id="555", chat_id=555):
+        return {
+            "id": f"hook-{order.pk}-{action}",
+            "data": f"order:{order.pk}:{action}",
+            "from": {"id": from_id},
+            "message": {"chat": {"id": chat_id}, "message_id": 99},
+        }
+
+    def _post(self, payload, *, path_token="webhook-path", secret="webhook-secret"):
+        return self.client.post(
+            self._url(path_token),
+            data=json.dumps(payload),
+            content_type="application/json",
+            HTTP_X_TELEGRAM_BOT_API_SECRET_TOKEN=secret,
+        )
+
+    def _press(self, order, action, **kwargs):
+        with patch(
+            "notifications.services.telegram.answer_callback_query",
+            return_value={"ok": True},
+        ), patch(
+            "notifications.services.telegram.edit_message_text",
+            return_value={"ok": True},
+        ), patch(
+            "notifications.services.telegram.edit_message_reply_markup",
+            return_value={"ok": True},
+        ):
+            return self._post({"callback_query": self._callback(order, action, **kwargs)})
+
+    def test_valid_callback_accepted(self):
+        order = self._order()
+        response = self._press(order, "accept")
+
+        self.assertEqual(response.status_code, 200)
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.Status.OUT_FOR_DELIVERY)
+
+    def test_invalid_secret_token_rejected(self):
+        order = self._order()
+        response = self._post(
+            {"callback_query": self._callback(order, "accept")},
+            secret="wrong-secret",
+        )
+
+        self.assertEqual(response.status_code, 403)
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.Status.PENDING)
+
+    def test_invalid_path_token_rejected(self):
+        order = self._order()
+        response = self._post(
+            {"callback_query": self._callback(order, "accept")},
+            path_token="wrong-path",
+        )
+
+        self.assertEqual(response.status_code, 404)
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.Status.PENDING)
+
+    def test_get_not_allowed(self):
+        response = self.client.get(self._url())
+
+        self.assertEqual(response.status_code, 405)
+
+    def test_invalid_json_rejected(self):
+        response = self.client.post(
+            self._url(),
+            data="not-json",
+            content_type="application/json",
+            HTTP_X_TELEGRAM_BOT_API_SECRET_TOKEN="webhook-secret",
+        )
+
+        self.assertEqual(response.status_code, 400)
+
+    def test_update_without_callback_is_ignored(self):
+        order = self._order()
+        response = self._post({"update_id": 1})
+
+        self.assertEqual(response.status_code, 200)
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.Status.PENDING)
+
+    def test_unauthorized_user_rejected(self):
+        order = self._order()
+        response = self._press(order, "accept", from_id="999")
+
+        self.assertEqual(response.status_code, 200)
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.Status.PENDING)
+
+    def test_unauthorized_chat_rejected(self):
+        order = self._order()
+        response = self._press(order, "accept", chat_id=999)
+
+        self.assertEqual(response.status_code, 200)
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.Status.PENDING)
+
+    def test_duplicate_callback_not_executed_twice(self):
+        order = self._order()
+        self._press(order, "accept")
+        self._press(order, "accept")
+
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.Status.OUT_FOR_DELIVERY)
+        self.assertEqual(
+            OrderStatusHistory.objects.filter(
+                order=order, new_status=Order.Status.OUT_FOR_DELIVERY
+            ).count(),
+            1,
+        )
+
+    def test_status_change_goes_through_existing_service(self):
+        order = self._order()
+
+        with patch(
+            "orders.services.transition_order_status"
+        ) as mock_transition, patch(
+            "notifications.services.telegram.answer_callback_query",
+            return_value={"ok": True},
+        ), patch(
+            "notifications.services.telegram.edit_message_text",
+            return_value={"ok": True},
+        ), patch(
+            "notifications.services.telegram.edit_message_reply_markup",
+            return_value={"ok": True},
+        ):
+            response = self._post(
+                {"callback_query": self._callback(order, "accept")}
+            )
+
+        self.assertEqual(response.status_code, 200)
+        mock_transition.assert_called_once()
+        _, kwargs = mock_transition.call_args
+        self.assertEqual(kwargs["order_id"], order.pk)
+        self.assertEqual(kwargs["new_status"], Order.Status.OUT_FOR_DELIVERY)
+
+    def test_fallback_uses_chat_id_when_owner_id_unset(self):
+        # No TELEGRAM_OWNER_USER_ID in this class -> owner id falls back to chat id.
+        order = self._order()
+        response = self._press(order, "accept", from_id="555", chat_id=555)
+
+        self.assertEqual(response.status_code, 200)
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.Status.OUT_FOR_DELIVERY)
+
+
+@override_settings(
+    TELEGRAM_BOT_TOKEN="TEST_TOKEN",
+    TELEGRAM_CHAT_ID="555",
+    TELEGRAM_OWNER_USER_ID="777",
+    TELEGRAM_WEBHOOK_SECRET_TOKEN="webhook-secret",
+    TELEGRAM_WEBHOOK_PATH_TOKEN="webhook-path",
+)
+class TelegramWebhookOwnerIdentityTests(TestCase):
+    """Owner user id (from.id) separated from authorized chat id."""
+
+    def setUp(self):
+        self.owner = User.objects.create_user(
+            email="ident-owner@example.com",
+            password="TestPass123!",
+            role=UserRole.STORE_OWNER,
+        )
+        self.customer = User.objects.create_user(
+            email="ident-customer@example.com",
+            password="TestPass123!",
+            role=UserRole.CUSTOMER,
+        )
+        CustomerProfile.objects.create(
+            user=self.customer,
+            display_name="Ident Customer",
+        )
+        self.zone = DeliveryZone.objects.create(
+            name="Ident Zone",
+            delivery_fee="20.00",
+            minimum_order="0.00",
+            estimated_delivery_minutes=30,
+        )
+        self.address = Address.objects.create(
+            user=self.customer,
+            recipient_name="Ident Recipient",
+            phone="01000000000",
+            delivery_zone=self.zone,
+            address_details="Ident Address",
+            is_active=True,
+        )
+        category = Category.objects.create(
+            name="Ident Category",
+            slug="ident-category",
+            is_active=True,
+        )
+        product = Product.objects.create(
+            name="Ident Product",
+            slug="ident-product",
+            category=category,
+            is_active=True,
+        )
+        variant = ProductVariant.objects.create(
+            product=product,
+            option_name="1 Kilogram",
+            quantity_value="1.000",
+            unit="kg",
+            sale_price="100.00",
+            cost_price="70.00",
+            is_available=True,
+        )
+        cart = Cart.objects.create(
+            user=self.customer,
+            status=Cart.Status.ACTIVE,
+        )
+        CartItem.objects.create(cart=cart, variant=variant, quantity=1)
+
+    def _order(self):
+        return checkout(user=self.customer, address_id=self.address.pk)
+
+    def _url(self, path_token="webhook-path"):
+        return reverse(
+            "notifications:webhook",
+            kwargs={"path_token": path_token},
+        )
+
+    def _callback(self, order, action, *, from_id="777", chat_id=555):
+        return {
+            "id": f"ident-{order.pk}-{action}",
+            "data": f"order:{order.pk}:{action}",
+            "from": {"id": from_id},
+            "message": {"chat": {"id": chat_id}, "message_id": 99},
+        }
+
+    def _post(self, payload):
+        return self.client.post(
+            self._url(),
+            data=json.dumps(payload),
+            content_type="application/json",
+            HTTP_X_TELEGRAM_BOT_API_SECRET_TOKEN="webhook-secret",
+        )
+
+    def _press(self, order, action, **kwargs):
+        with patch(
+            "notifications.services.telegram.answer_callback_query",
+            return_value={"ok": True},
+        ), patch(
+            "notifications.services.telegram.edit_message_text",
+            return_value={"ok": True},
+        ), patch(
+            "notifications.services.telegram.edit_message_reply_markup",
+            return_value={"ok": True},
+        ):
+            return self._post({"callback_query": self._callback(order, action, **kwargs)})
+
+    def test_valid_owner_and_chat_processed(self):
+        order = self._order()
+        response = self._press(order, "accept")
+
+        self.assertEqual(response.status_code, 200)
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.Status.OUT_FOR_DELIVERY)
+
+    def test_wrong_owner_with_valid_chat_rejected(self):
+        order = self._order()
+        response = self._press(order, "accept", from_id="999")
+
+        self.assertEqual(response.status_code, 200)
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.Status.PENDING)
+
+    def test_valid_owner_with_wrong_chat_rejected(self):
+        order = self._order()
+        response = self._press(order, "accept", chat_id=999)
+
+        self.assertEqual(response.status_code, 200)
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.Status.PENDING)
+
+    def test_transient_error_returns_5xx(self):
+        order = self._order()
+        with patch(
+            "notifications.views.handle_telegram_callback",
+            side_effect=RuntimeError("TRANSIENT_DB_ERROR"),
+        ):
+            response = self._post(
+                {"callback_query": self._callback(order, "accept")}
+            )
+
+        self.assertEqual(response.status_code, 500)
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.Status.PENDING)
+
+    def test_resend_after_success_does_not_repeat(self):
+        order = self._order()
+        self._press(order, "accept")
+        self._press(order, "accept")
+
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.Status.OUT_FOR_DELIVERY)
+        self.assertEqual(
+            OrderStatusHistory.objects.filter(
+                order=order, new_status=Order.Status.OUT_FOR_DELIVERY
+            ).count(),
+            1,
+        )
+
+    def test_edit_failure_after_transition_keeps_status(self):
+        order = self._order()
+        with patch(
+            "notifications.services.telegram.answer_callback_query",
+            return_value={"ok": True},
+        ), patch(
+            "notifications.services.telegram.edit_message_text",
+            side_effect=RuntimeError("EDIT_FAILED"),
+        ), patch(
+            "notifications.services.telegram.edit_message_reply_markup",
+            return_value={"ok": True},
+        ):
+            response = self._post(
+                {"callback_query": self._callback(order, "accept")}
+            )
+
+        self.assertEqual(response.status_code, 200)
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.Status.OUT_FOR_DELIVERY)
+        self.assertEqual(
+            OrderStatusHistory.objects.filter(
+                order=order, new_status=Order.Status.OUT_FOR_DELIVERY
+            ).count(),
+            1,
+        )
+
+
+class ProcessTelegramRetriesCommandTests(TestCase):
+    """Tests for the retry worker command (single run and --loop)."""
+
+    _MODULE = "notifications.management.commands.process_telegram_retries"
+
+    def test_single_run_unchanged(self):
+        with patch(
+            f"{self._MODULE}.process_due_telegram_logs",
+            return_value=3,
+        ) as mock_process, patch(
+            f"{self._MODULE}.time.sleep"
+        ) as mock_sleep:
+            call_command("process_telegram_retries")
+
+        mock_process.assert_called_once_with(limit=50, max_attempts=5)
+        mock_sleep.assert_not_called()
+
+    def test_loop_runs_multiple_cycles(self):
+        with patch(
+            f"{self._MODULE}.process_due_telegram_logs",
+            side_effect=[1, 2, KeyboardInterrupt],
+        ) as mock_process, patch(
+            f"{self._MODULE}.time.sleep"
+        ) as mock_sleep:
+            call_command("process_telegram_retries", loop=True, sleep=0.5)
+
+        self.assertEqual(mock_process.call_count, 3)
+        self.assertEqual(mock_sleep.call_count, 2)
+
+    def test_loop_respects_sleep_interval(self):
+        with patch(
+            f"{self._MODULE}.process_due_telegram_logs",
+            side_effect=[0, KeyboardInterrupt],
+        ) as mock_process, patch(
+            f"{self._MODULE}.time.sleep"
+        ) as mock_sleep:
+            call_command("process_telegram_retries", loop=True, sleep=0.5)
+
+        self.assertEqual(mock_process.call_count, 2)
+        mock_sleep.assert_called_once_with(0.5)
+
+    def test_exception_in_cycle_does_not_stop_worker(self):
+        with patch(
+            f"{self._MODULE}.process_due_telegram_logs",
+            side_effect=[RuntimeError("CYCLE_FAIL"), 0, KeyboardInterrupt],
+        ) as mock_process, patch(
+            f"{self._MODULE}.time.sleep"
+        ) as mock_sleep:
+            call_command("process_telegram_retries", loop=True, sleep=0.5)
+
+        # The failing cycle is followed by a normal cycle, then clean stop.
+        self.assertEqual(mock_process.call_count, 3)
+        self.assertEqual(mock_sleep.call_count, 2)
+
+    def test_keyboard_interrupt_stops_cleanly(self):
+        with patch(
+            f"{self._MODULE}.process_due_telegram_logs",
+            side_effect=KeyboardInterrupt,
+        ) as mock_process, patch(
+            f"{self._MODULE}.time.sleep"
+        ):
+            call_command("process_telegram_retries", loop=True, sleep=0.5)
+
+        mock_process.assert_called_once()
+
+    def test_loop_respects_limit_and_max_attempts(self):
+        with patch(
+            f"{self._MODULE}.process_due_telegram_logs",
+            side_effect=[0, KeyboardInterrupt],
+        ) as mock_process, patch(
+            f"{self._MODULE}.time.sleep"
+        ):
+            call_command(
+                "process_telegram_retries",
+                loop=True,
+                sleep=0.5,
+                limit=7,
+                max_attempts=9,
+            )
+
+        for call in mock_process.call_args_list:
+            self.assertEqual(call.kwargs["limit"], 7)
+            self.assertEqual(call.kwargs["max_attempts"], 9)

@@ -16,4 +16,9 @@ urlpatterns = [
         views.telegram_delivery_log_list,
         name="telegram_logs",
     ),
+    path(
+        "webhook/<str:path_token>/",
+        views.telegram_webhook,
+        name="webhook",
+    ),
 ]

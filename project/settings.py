@@ -235,6 +235,14 @@ TELEGRAM_RETRY_BASE_SECONDS = int(
     os.getenv("TELEGRAM_RETRY_BASE_SECONDS", "60")
 )
 
+# Telegram Webhook (secrets from environment only; no weak defaults)
+TELEGRAM_WEBHOOK_SECRET_TOKEN = os.getenv("TELEGRAM_WEBHOOK_SECRET_TOKEN", "")
+TELEGRAM_WEBHOOK_PATH_TOKEN = os.getenv("TELEGRAM_WEBHOOK_PATH_TOKEN", "")
+
+# Telegram owner identity (numeric user id) separated from the chat id.
+# Falls back to TELEGRAM_CHAT_ID when unset (backward compatible).
+TELEGRAM_OWNER_USER_ID = os.getenv("TELEGRAM_OWNER_USER_ID", "")
+
 # Google OAuth - django-allauth
 SOCIALACCOUNT_ADAPTER = "accounts.adapters.SemarSocialAccountAdapter"
 

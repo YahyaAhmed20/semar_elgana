@@ -333,12 +333,20 @@ def process_due_telegram_logs(*, limit=50, max_attempts=None):
 def _authorized_owner_user(from_user_id):
     """
     Return the store-owner User only when the Telegram user id matches the
-    configured authorized chat id. Otherwise return None.
+    configured owner identity.
+
+    The owner identity is ``TELEGRAM_OWNER_USER_ID`` when set, otherwise it
+    falls back to ``TELEGRAM_CHAT_ID`` (backward compatible). Only the store
+    owner role is ever resolved; staff or any other account is never granted
+    access.
     """
 
-    authorized_chat_id = str(getattr(settings, "TELEGRAM_CHAT_ID", "")).strip()
+    owner_user_id = str(
+        getattr(settings, "TELEGRAM_OWNER_USER_ID", "")
+        or getattr(settings, "TELEGRAM_CHAT_ID", "")
+    ).strip()
 
-    if not authorized_chat_id or str(from_user_id) != authorized_chat_id:
+    if not owner_user_id or str(from_user_id) != owner_user_id:
         return None
 
     from accounts.models import User, UserRole
