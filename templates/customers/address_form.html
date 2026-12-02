@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 {% block title %}{% if address %}تعديل العنوان{% else %}إضافة عنوان جديد{% endif %} - SEMAR{% endblock %}
 {% block content %}
-    <div class="auth-wrap" style="max-width:560px;">
+    <div class="form-narrow">
         <div class="card">
-            <h1 style="text-align:center;">
+            <h1 class="form-title">
                 {% if address %}تعديل العنوان{% else %}إضافة عنوان جديد{% endif %}
             </h1>
 
@@ -35,15 +35,15 @@
                            value="{% if form_data %}{{ form_data.landmark }}{% elif address %}{{ address.landmark }}{% endif %}">
                 </div>
 
-                <div class="field" style="display:flex;align-items:center;gap:.5rem;">
-                    <input type="checkbox" id="is_default" name="is_default" style="width:auto;margin:0;"
+                <div class="checkbox-row">
+                    <input type="checkbox" id="is_default" name="is_default"
                            {% if form_data %}
                                {% if form_data.is_default %}checked{% endif %}
                            {% elif address and address.is_default %}checked{% endif %}>
-                    <label for="is_default" style="margin:0;font-weight:600;">تعيين كعنوان افتراضي</label>
+                    <label for="is_default">تعيين كعنوان افتراضي</label>
                 </div>
 
-                <div style="display:flex;gap:.6rem;margin-top:1.2rem;">
+                <div class="form-actions">
                     <button type="submit">حفظ العنوان</button>
                     <a class="btn outline" href="{% url 'customers:list' %}">إلغاء والعودة</a>
                 </div>

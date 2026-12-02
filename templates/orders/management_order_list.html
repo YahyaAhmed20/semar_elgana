@@ -1,11 +1,13 @@
 {% extends "base.html" %}
 {% block title %}إدارة الطلبات - SEMAR{% endblock %}
 {% block content %}
-    <h1>إدارة الطلبات</h1>
+    <header class="catalog-header">
+        <h1>إدارة الطلبات</h1>
+    </header>
 
     {% if orders %}
-        <div class="card" style="padding:0;overflow:hidden;">
-            <table style="margin:0;box-shadow:none;border-radius:0;">
+        <div class="card table-wrap">
+            <table class="order-table">
                 <thead>
                     <tr>
                         <th>رقم الطلب</th>

@@ -1,33 +1,47 @@
 {% extends "base.html" %}
 {% block title %}{% if expense %}تعديل المصروف{% else %}إضافة مصروف{% endif %} - SEMAR{% endblock %}
 {% block content %}
-    <h1>{% if expense %}تعديل المصروف{% else %}إضافة مصروف{% endif %}</h1>
+    <div class="form-narrow">
+        <div class="card">
+            <h1 class="form-title">{% if expense %}تعديل المصروف{% else %}إضافة مصروف{% endif %}</h1>
 
-    <form method="post">
-        {% csrf_token %}
+            <form method="post">
+                {% csrf_token %}
 
-        <label for="category">التصنيف</label>
-        <input type="text" id="category" name="category" maxlength="64"
-               value="{% if form_data %}{{ form_data.category }}{% elif expense %}{{ expense.category }}{% endif %}" required>
+                <div class="field">
+                    <label for="category">التصنيف</label>
+                    <input type="text" id="category" name="category" maxlength="64"
+                           value="{% if form_data %}{{ form_data.category }}{% elif expense %}{{ expense.category }}{% endif %}" required>
+                </div>
 
-        <label for="description">الوصف</label>
-        <input type="text" id="description" name="description" maxlength="255"
-               value="{% if form_data %}{{ form_data.description }}{% elif expense %}{{ expense.description }}{% endif %}" required>
+                <div class="field">
+                    <label for="description">الوصف</label>
+                    <input type="text" id="description" name="description" maxlength="255"
+                           value="{% if form_data %}{{ form_data.description }}{% elif expense %}{{ expense.description }}{% endif %}" required>
+                </div>
 
-        <label for="amount">المبلغ</label>
-        <input type="number" id="amount" name="amount" step="0.01" min="0.01"
-               value="{% if form_data %}{{ form_data.amount }}{% elif expense %}{{ expense.amount }}{% endif %}" required>
+                <div class="field">
+                    <label for="amount">المبلغ</label>
+                    <input type="number" id="amount" name="amount" step="0.01" min="0.01"
+                           value="{% if form_data %}{{ form_data.amount }}{% elif expense %}{{ expense.amount }}{% endif %}" required>
+                </div>
 
-        <label for="expense_date">التاريخ</label>
-        <input type="date" id="expense_date" name="expense_date"
-               value="{% if form_data %}{{ form_data.expense_date }}{% elif expense %}{{ expense.expense_date|date:'Y-m-d' }}{% endif %}" required>
+                <div class="field">
+                    <label for="expense_date">التاريخ</label>
+                    <input type="date" id="expense_date" name="expense_date"
+                           value="{% if form_data %}{{ form_data.expense_date }}{% elif expense %}{{ expense.expense_date|date:'Y-m-d' }}{% endif %}" required>
+                </div>
 
-        <label for="notes">ملاحظات</label>
-        <textarea id="notes" name="notes">{% if form_data %}{{ form_data.notes }}{% elif expense %}{{ expense.notes }}{% endif %}</textarea>
+                <div class="field">
+                    <label for="notes">ملاحظات</label>
+                    <textarea id="notes" name="notes">{% if form_data %}{{ form_data.notes }}{% elif expense %}{{ expense.notes }}{% endif %}</textarea>
+                </div>
 
-        <p style="margin-top:1rem;">
-            <button type="submit">حفظ</button>
-            <a class="btn secondary" href="{% url 'expenses:list' %}">إلغاء</a>
-        </p>
-    </form>
+                <div class="form-actions">
+                    <button type="submit" class="btn">حفظ</button>
+                    <a class="btn outline" href="{% url 'expenses:list' %}">إلغاء</a>
+                </div>
+            </form>
+        </div>
+    </div>
 {% endblock %}

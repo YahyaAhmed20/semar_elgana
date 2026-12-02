@@ -1,0 +1,94 @@
+/* ==========================================================================
+   SEMAR — Shared Components (Task 2.3 Stage B)
+   Additive, low-risk component layer. Loaded AFTER tokens.css + foundation.css
+   and BEFORE the legacy inline <style> in base.html.
+   This file does NOT redefine .btn, .card, .alert, global form or global
+   table selectors. New classes only; existing markup/behavior preserved.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   A. TABLE WRAPPER
+   Replaces the repeated inline `style="padding:0;overflow:hidden"` on card
+   wrappers. Compound selector (.card.table-wrap) so it wins over the legacy
+   inline `.card { padding: 1.4rem }` regardless of load order.
+   - Removes card padding so the table reaches the edges.
+   - Enables horizontal scrolling on narrow screens when the table is wider
+     than the container; no fixed widths or column layouts are forced.
+   - Keeps the card's own border-radius (rounded boundaries) intact.
+   RTL-safe: overflow scrolling is direction-agnostic under dir="rtl".
+   -------------------------------------------------------------------------- */
+.card.table-wrap {
+    padding: 0;
+    max-inline-size: 100%;
+    /* Base: identical to the original inline `overflow:hidden` (clips to the
+       card's rounded corners; no scroll container, so no overflow-axis
+       coercion). Nothing is clipped vertically because the wrapper has no
+       fixed height and the tables contain no dropdowns/menus/popovers. */
+    overflow: hidden;
+}
+
+/* Narrow screens only: allow horizontal scrolling when the table is wider
+   than the container. overflow-y stays hidden (inherited from the base
+   rule), so vertical content is never scroll-clipped and interactive
+   controls keep their full height. No fixed table dimensions are forced. */
+@media (max-width: 1024px) {
+    .card.table-wrap {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   B. BADGES
+   Compact, non-interactive status chips. Not styled as buttons; no hover,
+   no pointer cursor, no form behavior. Uses approved tokens.
+   -------------------------------------------------------------------------- */
+.badge {
+    display: inline-block;
+    padding: 0.15em 0.6em;
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.4;
+    color: #FFFFFF;
+    background: var(--color-text-secondary);
+    border-radius: var(--radius-sm);
+    white-space: nowrap;
+    cursor: default;
+}
+
+.badge--success { background: var(--color-success); }
+.badge--warning { background: var(--color-warning); color: #142018; }
+.badge--danger  { background: var(--color-danger); }
+.badge--accent  { background: var(--color-accent); color: var(--color-text-primary); }
+
+/* Category image thumbnail (storefront) */
+.category-thumb {
+    inline-size: 100%;
+    block-size: 120px;
+    object-fit: cover;
+    border-radius: var(--radius-md);
+}
+
+/* --------------------------------------------------------------------------
+   C. ALERT VARIANTS (additive)
+   The base `.alert` (danger) styling is left unchanged. These variants only
+   add success/warning/info semantics for future use. No markup/behavior
+   change; apply only where message semantics clearly match.
+   -------------------------------------------------------------------------- */
+.alert.alert--success {
+    background: var(--color-success-surface);
+    color: var(--color-success);
+    border-color: #B7D8C6;
+}
+
+.alert.alert--warning {
+    background: var(--color-warning-surface);
+    color: var(--color-warning);
+    border-color: #EAD9A8;
+}
+
+.alert.alert--info {
+    background: var(--color-info-surface);
+    color: var(--color-info);
+    border-color: #B9D0E8;
+}

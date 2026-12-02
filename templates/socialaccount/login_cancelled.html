@@ -3,14 +3,16 @@
 {% block content %}
     <div class="auth-wrap">
         <div class="card">
-            <h1 style="text-align:center;">تم إلغاء تسجيل الدخول</h1>
-            <p class="muted" style="text-align:center;">
-                لقد اخترت إلغاء تسجيل الدخول باستخدام حسابك الخارجي.
-                إذا كان هذا خطأً يمكنك <a href="{% url 'account_login' %}">تسجيل الدخول</a> مجددًا.
-            </p>
-            <p style="text-align:center;">
-                <a class="btn" href="{% url 'account_login' %}">العودة إلى تسجيل الدخول</a>
-            </p>
+            <div class="auth-head">
+                <h1>تم إلغاء تسجيل الدخول</h1>
+                <p class="muted">
+                    لقد اخترت إلغاء تسجيل الدخول باستخدام حسابك الخارجي.
+                    إذا كان هذا خطأً يمكنك <a href="{% url 'account_login' %}">تسجيل الدخول</a> مجددًا.
+                </p>
+            </div>
+            <div class="auth-actions">
+                <a class="btn block" href="{% url 'account_login' %}">العودة إلى تسجيل الدخول</a>
+            </div>
         </div>
     </div>
 {% endblock %}

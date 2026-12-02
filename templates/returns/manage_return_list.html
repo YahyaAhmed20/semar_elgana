@@ -1,36 +1,42 @@
 {% extends "base.html" %}
 {% block title %}إدارة المرتجعات - SEMAR{% endblock %}
 {% block content %}
-    <h1>إدارة المرتجعات</h1>
+    <header class="catalog-header">
+        <h1>إدارة المرتجعات</h1>
+    </header>
 
     {% if return_requests %}
-        <table>
-            <thead>
-                <tr>
-                    <th>الرقم المرجعي</th>
-                    <th>الطلب</th>
-                    <th>العميل</th>
-                    <th>الحالة</th>
-                    <th>قرار المالك</th>
-                    <th>تاريخ الإنشاء</th>
-                    <th></th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for rr in return_requests %}
+        <div class="card table-wrap">
+            <table class="order-table">
+                <thead>
                     <tr>
-                        <td>{{ rr.reference_number }}</td>
-                        <td>{{ rr.order.order_number }}</td>
-                        <td>{{ rr.customer.email }}</td>
-                        <td>{{ rr.get_status_display }}</td>
-                        <td>{{ rr.get_owner_decision_display }}</td>
-                        <td>{{ rr.created_at }}</td>
-                        <td><a href="{% url 'returns:manage_detail' rr.id %}">إدارة</a></td>
+                        <th>الرقم المرجعي</th>
+                        <th>الطلب</th>
+                        <th>العميل</th>
+                        <th>الحالة</th>
+                        <th>قرار المالك</th>
+                        <th>تاريخ الإنشاء</th>
+                        <th></th>
                     </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    {% for rr in return_requests %}
+                        <tr>
+                            <td>{{ rr.reference_number }}</td>
+                            <td>{{ rr.order.order_number }}</td>
+                            <td>{{ rr.customer.email }}</td>
+                            <td>{{ rr.get_status_display }}</td>
+                            <td>{{ rr.get_owner_decision_display }}</td>
+                            <td>{{ rr.created_at }}</td>
+                            <td><a href="{% url 'returns:manage_detail' rr.id %}">إدارة</a></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
     {% else %}
-        <p>لا توجد طلبات مرتجع.</p>
+        <div class="card empty">
+            <p>لا توجد طلبات مرتجع.</p>
+        </div>
     {% endif %}
 {% endblock %}

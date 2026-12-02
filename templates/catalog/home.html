@@ -1,19 +1,36 @@
 {% extends "base.html" %}
 {% block title %}SEMAR — متجر الخضار والفاكهة الطازجة{% endblock %}
 {% block content %}
-    <section class="hero">
-        <h1>خضار وفاكهة طازجة كل يوم</h1>
-        <p>تسوّق أجود أنواع الخضار والفاكهة الطازجة من SEMAR، بأسعار مناسبة وخيارات أوزان مرنة.</p>
-        <a class="btn" href="{% url 'catalog:product_list' %}">ابدأ التسوق الآن</a>
+    <section class="home-hero">
+        <div class="home-hero-content">
+            <h1>خضار وفاكهة طازجة كل يوم</h1>
+            <p>تسوّق منتجات طازجة من متجر SEMAR، وأكمل طلبك بكل سهولة.</p>
+            <div class="home-hero-actions">
+                <a class="btn" href="{% url 'catalog:product_list' %}">تسوّق الآن</a>
+                <a class="btn outline" href="{% url 'store_settings:public' %}">عن المتجر</a>
+            </div>
+        </div>
+        <div class="home-hero-media" aria-hidden="true">
+            {% if settings.hero_image %}
+                <img class="home-hero-img" src="{{ settings.hero_image.url }}" alt="">
+            {% else %}
+                <div class="media-placeholder media-placeholder--lg"><span>SEMAR</span></div>
+            {% endif %}
+        </div>
     </section>
 
     {% if categories %}
         <section class="section">
-            <h2>تسوّق حسب القسم</h2>
-            <div class="grid categories">
-                {% for category in categories %}
-                    <a class="category-card" href="{% url 'catalog:category_products' category.slug %}">
-                        <span class="cat-name">{{ category.name }}</span>
+            <div class="section-head">
+                <h2>تصفّح الأقسام</h2>
+            </div>
+            <div class="grid category-grid">
+                {% for category_node in categories %}
+                    <a class="category-card" href="{% url 'catalog:category_products' category_node.slug %}">
+                        {% if category_node.image %}
+                            <img class="category-thumb" src="{{ category_node.image.url }}" alt="{{ category_node.name }}" loading="lazy">
+                        {% endif %}
+                        <span class="cat-name">{{ category_node.name }}</span>
                     </a>
                 {% endfor %}
             </div>
@@ -21,21 +38,26 @@
     {% endif %}
 
     <section class="section">
-        <h2>منتجات مميزة</h2>
+        <div class="section-head">
+            <h2>منتجات مميزة</h2>
+            <a class="btn sm outline" href="{% url 'catalog:product_list' %}">كل المنتجات</a>
+        </div>
         {% if featured_products %}
-            <div class="grid products">
+            <div class="grid products featured-grid">
                 {% for product in featured_products %}
                     <article class="product-card">
-                        <a class="thumb" href="{% url 'catalog:product_detail' product.slug %}">
+                        <a class="thumb" href="{% url 'catalog:product_detail' slug=product.slug %}">
                             {% with image=product.images.first %}
                                 {% if image %}
                                     <img src="{{ image.image.url }}" alt="{{ product.name }}" loading="lazy">
+                                {% else %}
+                                    <div class="media-placeholder"><span>SEMAR</span></div>
                                 {% endif %}
                             {% endwith %}
                         </a>
                         <div class="body">
                             <span class="cat">{{ product.category.name }}</span>
-                            <h3><a href="{% url 'catalog:product_detail' product.slug %}">{{ product.name }}</a></h3>
+                            <h3><a href="{% url 'catalog:product_detail' slug=product.slug %}">{{ product.name }}</a></h3>
                             {% with variant=product.available_variants.0 %}
                                 {% if variant %}
                                     <span class="price">يبدأ من {{ variant.sale_price }} جنيه</span>
@@ -46,10 +68,30 @@
                 {% endfor %}
             </div>
         {% else %}
-            <div class="card empty">
-                <p>لا توجد منتجات مميزة حاليًا.</p>
-                <p><a class="btn outline" href="{% url 'catalog:product_list' %}">تصفّح كل المنتجات</a></p>
-            </div>
+            <div class="card empty"><p>لا توجد منتجات مميزة حاليًا.</p></div>
         {% endif %}
+    </section>
+
+    <section class="section">
+        <div class="trust-grid">
+            <div class="trust-item">
+                <h3>دفع نقدًا عند الاستلام</h3>
+                <p>ادفع نقدًا عند استلام طلبك.</p>
+            </div>
+            <div class="trust-item">
+                <h3>تأكيد الطلب</h3>
+                <p>يتواصل معك موظف المحل لتأكيد الطلب.</p>
+            </div>
+            <div class="trust-item">
+                <h3>منتجات طازجة</h3>
+                <p>متجر متخصص في الخضار والفاكهة الطازجة.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="final-cta">
+        <h2>جاهز لتسوّق الطازج؟</h2>
+        <p>تصفّح المتجر واختر ما يناسبك.</p>
+        <a class="btn" href="{% url 'catalog:product_list' %}">تصفّح المتجر</a>
     </section>
 {% endblock %}

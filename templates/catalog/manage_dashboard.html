@@ -1,9 +1,11 @@
 {% extends "base.html" %}
 {% block title %}إدارة الكتالوج - SEMAR{% endblock %}
 {% block content %}
-    <h1>إدارة الكتالوج</h1>
+    <header class="catalog-header">
+        <h1>إدارة الكتالوج</h1>
+    </header>
 
-    <div class="grid categories" style="margin-top:1rem;">
+    <div class="grid categories">
         <a class="category-card" href="{% url 'catalog:manage_category_list' %}">
             <span class="cat-name">التصنيفات</span>
             <span class="muted">{{ categories_count }} تصنيف</span>
@@ -14,8 +16,8 @@
         </a>
     </div>
 
-    <div class="card" style="margin-top:1.4rem;">
-        <p class="muted" style="margin:0;">
+    <div class="card section">
+        <p class="muted">
             أنشئ المنتج كمسودة، ثم أضف خيار بيع متاحًا واحدًا على الأقل، ثم انشره.
             لا تُنشأ كميات مخزون تلقائيًا.
         </p>

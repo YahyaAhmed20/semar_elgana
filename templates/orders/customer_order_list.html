@@ -1,75 +1,62 @@
 {% extends "base.html" %}
 {% block title %}طلباتي - SEMAR{% endblock %}
 {% block content %}
-    <h1>طلباتي</h1>
+    <header class="catalog-header">
+        <h1>طلباتي</h1>
+        <p>تابع حالة طلباتك.</p>
+    </header>
 
     {% if orders %}
-        <div class="card" style="padding:0;overflow:hidden;">
-            <table style="margin:0;box-shadow:none;border-radius:0;">
+        <div class="table-wrap card">
+            <table class="order-table">
                 <thead>
                     <tr>
                         <th>رقم الطلب</th>
-                        <th>تاريخ الطلب</th>
-                        <th>إجمالي الطلب</th>
-                        <th>حالة الطلب</th>
-                        <th>التفاصيل</th>
+                        <th>التاريخ</th>
+                        <th>الإجمالي</th>
+                        <th>الحالة</th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for order in orders %}
-                        <tr data-order-id="{{ order.id }}">
-                            <td><strong>{{ order.order_number }}</strong></td>
+                        <tr data-order-status-url="{% url 'orders:status' %}">
+                            <td><a href="{% url 'orders:detail' order.id %}">{{ order.order_number }}</a></td>
                             <td>{{ order.created_at|date:"Y-m-d H:i" }}</td>
-                            <td class="price">{{ order.grand_total }} جنيه</td>
-                            <td class="order-status" data-order-id="{{ order.id }}">{{ order.get_status_display }}</td>
-                            <td>
-                                <a class="btn sm outline" href="{% url 'orders:detail' order.id %}">عرض الطلب</a>
-                            </td>
+                            <td class="price">{{ order.total_amount }} جنيه</td>
+                            <td class="order-status" data-status="{{ order.status }}">{{ order.get_status_display }}</td>
                         </tr>
                     {% endfor %}
                 </tbody>
             </table>
         </div>
-        <p style="margin-top:1.2rem;">
-            <a class="btn outline" href="{% url 'catalog:product_list' %}">متابعة التسوق</a>
-        </p>
     {% else %}
         <div class="card empty">
-            <svg width="72" height="72" viewBox="0 0 24 24" fill="none"
-                 xmlns="http://www.w3.org/2000/svg" aria-hidden="true"
-                 style="color:var(--green);margin-bottom:.6rem;">
-                <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4H6Z"
-                      stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
-                <path d="M3 6h18" stroke="currentColor" stroke-width="1.6"/>
-                <path d="M16 10a4 4 0 0 1-8 0" stroke="currentColor" stroke-width="1.6"
-                      stroke-linecap="round"/>
-            </svg>
-            <h2>لا توجد طلبات بعد</h2>
-            <p>لم تقم بأي طلب حتى الآن. ابدأ التسوق واكتشف منتجاتنا الطازجة.</p>
+            <h2>لا توجد طلبات</h2>
+            <p>لم تقم بأي طلب بعد.</p>
             <p><a class="btn" href="{% url 'catalog:product_list' %}">ابدأ التسوق</a></p>
         </div>
     {% endif %}
 
     <script>
-        (function () {
-            var endpoint = "{% url 'orders:status' %}";
-            function refresh() {
-                fetch(endpoint, { headers: { "X-Requested-With": "fetch" } })
+    (function () {
+        var rows = document.querySelectorAll('tr[data-order-status-url]');
+        if (!rows.length) { return; }
+        function refresh() {
+            rows.forEach(function (row) {
+                fetch(row.dataset.orderStatusUrl, { headers: { 'Accept': 'application/json' } })
                     .then(function (r) { return r.ok ? r.json() : null; })
                     .then(function (data) {
-                        if (!data || !data.orders) return;
-                        var map = {};
-                        data.orders.forEach(function (o) { map[o.id] = o.status_display; });
-                        document.querySelectorAll("td.order-status").forEach(function (td) {
-                            var id = td.getAttribute("data-order-id");
-                            if (map[id] && td.textContent.trim() !== map[id]) {
-                                td.textContent = map[id];
-                            }
-                        });
+                        if (!data) { return; }
+                        var cell = row.querySelector('.order-status');
+                        if (cell && data.status) {
+                            cell.textContent = data.status_label;
+                            cell.dataset.status = data.status;
+                        }
                     })
                     .catch(function () {});
-            }
-            setInterval(refresh, 15000);
-        })();
+            });
+        }
+        setInterval(refresh, 15000);
+    })();
     </script>
 {% endblock %}

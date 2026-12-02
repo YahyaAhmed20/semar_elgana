@@ -1,5 +1,8 @@
 from django.db import models
 from django.db.models import Q
+from cloudinary_storage.storage import MediaCloudinaryStorage
+
+_cloudinary_storage = MediaCloudinaryStorage()
 
 
 class StoreSettings(models.Model):
@@ -11,6 +14,14 @@ class StoreSettings(models.Model):
     logo = models.ImageField(
         "الشعار",
         upload_to="store/",
+        storage=_cloudinary_storage,
+        blank=True,
+    )
+
+    hero_image = models.ImageField(
+        "صورة الصفحة الرئيسية",
+        upload_to="store/",
+        storage=_cloudinary_storage,
         blank=True,
     )
 

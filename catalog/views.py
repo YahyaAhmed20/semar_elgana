@@ -10,12 +10,14 @@ from .selectors import (
     get_product_by_slug,
     get_products,
 )
+from store_settings.services import get_store_settings
 
 
 def home(request):
     context = {
         "categories": get_category_tree(),
         "featured_products": get_featured_products(),
+        "settings": get_store_settings(),
     }
 
     return render(request, "catalog/home.html", context)

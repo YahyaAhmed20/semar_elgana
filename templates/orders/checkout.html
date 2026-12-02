@@ -3,15 +3,15 @@
 {% load qty %}
 {% block title %}إتمام الطلب - SEMAR{% endblock %}
 {% block content %}
-    <div class="auth-wrap" style="max-width:760px;">
-        <h1 style="text-align:center;">إتمام الطلب</h1>
+    <div class="checkout-wrap">
+        <h1>إتمام الطلب</h1>
 
-        <section class="card" style="margin-bottom:1.4rem;">
-            <h2 style="margin-top:0;">ملخص السلة</h2>
+        <section class="card checkout-section">
+            <h2>ملخص السلة</h2>
 
             {% if available_items %}
-                <div style="overflow-x:auto;">
-                    <table style="margin:0;box-shadow:none;">
+                <div class="table-wrap">
+                    <table class="checkout-table">
                         <thead>
                             <tr>
                                 <th>المنتج</th>
@@ -25,9 +25,9 @@
                                 <tr>
                                     <td>
                                         <strong>{{ item.variant.product.name }}</strong>
-                                        <div class="muted" style="font-size:.85rem;">{{ item.variant.option_name }}</div>
+                                        <div class="muted checkout-item-variant">{{ item.variant.option_name }}</div>
                                         {% if item.stock_warning %}
-                                            <div class="alert" style="margin-top:.5rem;">
+                                            <div class="alert cart-stock-warning">
                                                 <strong>تنبيه بخصوص المخزون:</strong>
                                                 الكمية المطلوبة {{ item.quantity|qty }} {{ item.variant.unit }}،
                                                 بينما المتاح حاليًا {{ item.stock_quantity|qty }} {{ item.variant.unit }}.
@@ -44,21 +44,21 @@
                     </table>
                 </div>
 
-                <p style="text-align:left;margin-bottom:0;">
+                <p class="checkout-summary-total">
                     إجمالي المنتجات:
                     <strong>{{ subtotal|unlocalize }} جنيه</strong>
                 </p>
             {% else %}
-                <div class="empty" style="padding:1.5rem 0;">
+                <div class="empty checkout-empty">
                     <p>لا توجد منتجات متاحة للشراء في السلة.</p>
                     <p><a class="btn outline" href="{% url 'cart:detail' %}">العودة إلى السلة</a></p>
                 </div>
             {% endif %}
 
             {% if unavailable_items %}
-                <div class="alert" style="margin-top:1rem;">
+                <div class="alert checkout-unavailable">
                     <strong>منتجات غير متاحة:</strong>
-                    <ul style="margin:.4rem 0 0;">
+                    <ul class="checkout-unavailable-list">
                         {% for item in unavailable_items %}
                             <li>{{ item.variant.product.name }} - {{ item.variant.option_name }}</li>
                         {% endfor %}
@@ -68,8 +68,8 @@
             {% endif %}
         </section>
 
-        <section class="card">
-            <h2 style="margin-top:0;">عنوان التوصيل</h2>
+        <section class="card checkout-section">
+            <h2>عنوان التوصيل</h2>
 
             {% if addresses %}
                 <form method="post" action="{% url 'orders:checkout' %}">
@@ -92,21 +92,21 @@
                         <textarea name="customer_notes" id="customer_notes" rows="3" maxlength="2000"></textarea>
                     </div>
 
-                    <div class="card" style="background:var(--green-light);border:none;margin:.6rem 0 1rem;">
-                        <p style="margin:0;"><strong>طريقة الدفع:</strong> نقدًا عند الاستلام</p>
-                        <p class="muted" style="margin:.3rem 0 0;font-size:.9rem;">
+                    <div class="card checkout-payment">
+                        <p><strong>طريقة الدفع:</strong> نقدًا عند الاستلام</p>
+                        <p class="muted">
                             سيُسجَّل الطلب بحالة «Pending Confirmation» بإجمالي المنتجات فقط.
                             يتواصل معك موظف المحل لتأكيد الطلب والاتفاق على رسوم التوصيل والإجمالي النهائي.
                         </p>
                     </div>
 
-                    <button type="submit" class="block"
+                    <button type="submit" class="btn block"
                             {% if not available_items or unavailable_items %}disabled{% endif %}>
                         تأكيد الطلب
                     </button>
                 </form>
             {% else %}
-                <div class="empty" style="padding:1.5rem 0;">
+                <div class="empty checkout-empty">
                     <p>لا يوجد لديك عنوان توصيل نشط متاح حاليًا.</p>
                     <p>أضف عنوانًا صالحًا قبل إتمام الطلب.</p>
                     <p><a class="btn" href="{% url 'customers:create' %}">إضافة عنوان</a></p>
@@ -114,7 +114,7 @@
             {% endif %}
         </section>
 
-        <p style="text-align:center;margin-top:1.4rem;">
+        <p class="checkout-back">
             <a class="btn outline" href="{% url 'cart:detail' %}">العودة إلى السلة</a>
         </p>
     </div>

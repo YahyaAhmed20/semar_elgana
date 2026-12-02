@@ -2,10 +2,10 @@
 {% load qty %}
 {% block title %}{% if variant %}تعديل خيار بيع{% else %}إضافة خيار بيع{% endif %} - SEMAR{% endblock %}
 {% block content %}
-    <div class="auth-wrap" style="max-width:560px;">
+    <div class="form-narrow">
         <div class="card">
-            <h1 style="text-align:center;">{% if variant %}تعديل خيار بيع{% else %}إضافة خيار بيع{% endif %}</h1>
-            <p class="muted" style="text-align:center;">المنتج: {{ product.name }}</p>
+            <h1 class="form-title">{% if variant %}تعديل خيار بيع{% else %}إضافة خيار بيع{% endif %}</h1>
+            <p class="muted form-subtitle">المنتج: {{ product.name }}</p>
 
             <form method="post">
                 {% csrf_token %}
@@ -48,17 +48,17 @@
                            value="{% if form_data %}{{ form_data.display_order }}{% elif variant %}{{ variant.display_order }}{% else %}0{% endif %}">
                 </div>
 
-                <div class="field" style="display:flex;align-items:center;gap:.5rem;">
-                    <input type="checkbox" id="is_available" name="is_available" style="width:auto;margin:0;"
+                <div class="checkbox-row">
+                    <input type="checkbox" id="is_available" name="is_available"
                            {% if form_data %}
                                {% if form_data.is_available %}checked{% endif %}
                            {% elif variant and variant.is_available %}checked
                            {% elif not variant %}checked{% endif %}>
-                    <label for="is_available" style="margin:0;font-weight:600;">متاح للبيع</label>
+                    <label for="is_available">متاح للبيع</label>
                 </div>
 
-                <div style="display:flex;gap:.6rem;margin-top:1.2rem;">
-                    <button type="submit">حفظ</button>
+                <div class="form-actions">
+                    <button type="submit" class="btn">حفظ</button>
                     <a class="btn outline"
                        href="{% url 'catalog:manage_product_update' product.id %}">إلغاء</a>
                 </div>

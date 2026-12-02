@@ -9,6 +9,7 @@ https://docs.djangoproject.com/en/5.2/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
+import cloudinary
 
 from pathlib import Path
 import os
@@ -62,13 +63,16 @@ INSTALLED_APPS = [
     "reports.apps.ReportsConfig",
     "commissions.apps.CommissionsConfig",
 
+    'cloudinary_storage',            # ← أضيف قبل staticfiles
+    'cloudinary',                    # ← أضيف قبل staticfiles
+
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'django.contrib.sites',          # ← تم نقله قبل allauth
+    'django.contrib.sites',          # ← قبل allauth
 
     # django-allauth
     "allauth",
@@ -112,14 +116,6 @@ WSGI_APPLICATION = 'project.wsgi.application'
 
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
-
-# DATABASES = {
-#     'default': {
-#         'ENGINE': 'django.db.backends.sqlite3',
-#         'NAME': BASE_DIR / 'db.sqlite3',
-#     }
-# }
-
 
 DATABASES = {
     'default': {
@@ -169,13 +165,32 @@ USE_TZ = True
 
 STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / "staticfiles"
+STATICFILES_DIRS = [
+    BASE_DIR / "static",
+]
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
+
+
+# Cloudinary configuration
+cloudinary.config(
+    cloud_name="dxmzxtbdg",
+    api_key="562512275641974",
+    api_secret="_qRjrAzI2zrhXwbMdrzqhKlNg-I",
+    secure=True
+)
+
+# ← هذا هو المفتاح لحل الخطأ: المكتبة تبحث عن CLOUDINARY_STORAGE
+CLOUDINARY_STORAGE = {
+    'CLOUD_NAME': 'dxmzxtbdg',
+    'API_KEY': '562512275641974',
+    'API_SECRET': '_qRjrAzI2zrhXwbMdrzqhKlNg-I',
+}
 
 # WhiteNoise serves collected static files in production (DEBUG=False).
 STORAGES = {
     "default": {
-        "BACKEND": "django.core.files.storage.FileSystemStorage",
+        "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",  # ← Cloudinary
     },
     "staticfiles": {
         "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
@@ -261,7 +276,6 @@ SOCIALACCOUNT_PROVIDERS = {
         },
     },
 }
-
 
 
 SITE_ID = 1

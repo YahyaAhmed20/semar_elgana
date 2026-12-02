@@ -1,0 +1,179 @@
+/* ==========================================================================
+   SEMAR — Design Tokens & Typography (Task 2.1)
+   Premium · Deep Green + Fresh Green · Cream background · Fruit accent · RTL
+   This file only DEFINES tokens. It does not rewrite existing component CSS.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. FONT ASSETS (IBM Plex Sans Arabic) — NOT ACTIVATED
+   --------------------------------------------------------------------------
+   The approved font stack is defined in --font-family-sans (section 2), but
+   the IBM Plex Sans Arabic font is NOT active yet: no WOFF2 binaries are
+   bundled in the repo and no external CDN is used.
+
+   To activate it later:
+     1. Add the WOFF2 files to  static/fonts/
+     2. UNCOMMENT the @font-face blocks below
+   Until then the stack falls back to system Arabic fonts and the existing
+   visual appearance is unchanged.
+
+   Paths below are relative to this file (static/css/tokens.css), so
+   ../fonts/ resolves to static/fonts/. The blocks are commented out, so no
+   missing asset is requested at runtime.
+   -------------------------------------------------------------------------- */
+/*
+@font-face {
+    font-family: "IBM Plex Sans Arabic";
+    src: url("../fonts/ibm-plex-sans-arabic-400.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "IBM Plex Sans Arabic";
+    src: url("../fonts/ibm-plex-sans-arabic-500.woff2") format("woff2");
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "IBM Plex Sans Arabic";
+    src: url("../fonts/ibm-plex-sans-arabic-600.woff2") format("woff2");
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "IBM Plex Sans Arabic";
+    src: url("../fonts/ibm-plex-sans-arabic-700.woff2") format("woff2");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+*/
+
+/* --------------------------------------------------------------------------
+   2. DESIGN TOKENS
+   -------------------------------------------------------------------------- */
+:root {
+    /* ---- Brand colors ---- */
+    --color-primary: #1B4332;
+    --color-primary-light: #2D6A4F;
+    --color-background: #F4F5EF;
+    --color-surface: #FFFFFF;
+    --color-accent: #F4A261;
+
+    /* ---- Primary states ---- */
+    --color-primary-hover: #163A2B;
+    --color-primary-active: #102E22;
+
+    /* ---- Text ---- */
+    --color-text-primary: #1B2A22;
+    --color-text-secondary: #4A5A50;
+    --color-text-muted: #7A877E;
+
+    /* ---- Borders ---- */
+    --color-border: #E1E4DA;
+    --color-border-strong: #C9CFC2;
+
+    /* ---- Status ---- */
+    --color-success: #2D6A4F;
+    --color-success-surface: #E7F1EC;
+    --color-warning: #B7791F;
+    --color-warning-surface: #FBF3E2;
+    --color-danger: #B3261E;
+    --color-danger-surface: #FBEAE8;
+    --color-info: #2B6CB0;
+    --color-info-surface: #E8F0F8;
+
+    /* ---- Focus ---- */
+    --color-focus-ring: #2D6A4F;
+    --color-focus-ring-offset: #FFFFFF;
+
+    /* ---- Typography ---- */
+    --font-family-sans: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, "Noto Kufi Arabic", Arial, sans-serif;
+    --font-weight-regular: 400;
+    --font-weight-medium: 500;
+    --font-weight-semibold: 600;
+    --font-weight-bold: 700;
+
+    /* Type scale */
+    --font-size-xs: 12px;
+    --font-size-sm: 14px;
+    --font-size-base: 16px;
+    --font-size-md: 18px;
+    --font-size-lg: 22px;
+    --font-size-xl: 26px;
+    --font-size-2xl: 32px;
+    --font-size-3xl: 38px;
+
+    /* Line heights */
+    --line-height-tight: 1.25;
+    --line-height-normal: 1.6;
+    --line-height-relaxed: 1.75;
+
+    /* ---- Spacing scale ---- */
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-6: 24px;
+    --space-8: 32px;
+    --space-12: 48px;
+    --space-16: 64px;
+
+    /* ---- Radii ---- */
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 22px;
+
+    /* ---- Shadows (subtle) ---- */
+    --shadow-sm: 0 1px 2px rgba(27, 67, 50, 0.06);
+    --shadow-md: 0 4px 12px rgba(27, 67, 50, 0.08);
+    --shadow-lg: 0 12px 32px rgba(27, 67, 50, 0.12);
+
+    /* ---- Layout ---- */
+    --container-main: 1180px;
+    --container-narrow: 760px;
+
+    /* ---- Z-index scale ---- */
+    --z-base: 0;
+    --z-sticky: 50;
+    --z-drawer: 90;
+    --z-modal: 100;
+    --z-toast: 110;
+
+    /* ---- Transitions ---- */
+    --transition-fast: 150ms ease;
+    --transition-base: 200ms ease;
+}
+
+/* --------------------------------------------------------------------------
+   3. BREAKPOINTS (documentation only)
+   --------------------------------------------------------------------------
+   Approved breakpoints:
+     - 480px   (small mobile)
+     - 760px   (mobile → tablet)
+     - 1024px  (tablet → desktop)
+     - 1280px  (desktop → wide)
+
+   These are NOT defined as CSS custom properties: CSS variables cannot be
+   used inside @media query conditions. Use the literal pixel values above
+   directly in future media queries (Task 2.2+). No media-query rules are
+   declared in this tokens file.
+   -------------------------------------------------------------------------- */
+
+/* --------------------------------------------------------------------------
+   4. ACCESSIBILITY — reduced motion
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

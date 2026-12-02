@@ -1,0 +1,152 @@
+/* ==========================================================================
+   SEMAR — Navigation: Premium Responsive Navbar + RTL Side Drawer (Task 2.4 B)
+   New selectors only (.nav-toggle, .drawer, .drawer-overlay, .drawer-*).
+   Loaded AFTER tokens.css + foundation.css + components.css and BEFORE the
+   legacy inline <style>. Does not redefine .navbar/.site-header/.site-footer.
+   Breakpoint: 1024px. Desktop (>1024px) keeps the legacy navbar unchanged.
+   ========================================================================== */
+
+/* ---- Mobile toggle button (hidden on desktop) ---- */
+.nav-toggle {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    inline-size: 44px;
+    block-size: 44px;
+    padding: 0;
+    background: transparent;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    color: var(--color-text-primary);
+    cursor: pointer;
+    margin-inline-start: auto; /* push to the inline-end on mobile */
+}
+.nav-toggle:hover { background: var(--color-background); }
+.nav-toggle svg { inline-size: 24px; block-size: 24px; }
+
+/* ---- Overlay (z-index 80; no --z-overlay token exists, literal per spec) ---- */
+.drawer-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(27, 42, 34, 0.5);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity var(--transition-base), visibility var(--transition-base);
+    z-index: 80;
+}
+.drawer-overlay.is-open { opacity: 1; visibility: visible; }
+
+/* ---- Drawer (enters from the right = RTL inline-start) ---- */
+.drawer {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: min(320px, 86vw);
+    max-inline-size: 86vw;
+    background: var(--color-surface);
+    border-inline-end: 1px solid var(--color-border);
+    box-shadow: var(--shadow-lg);
+    z-index: var(--z-drawer);
+    display: flex;
+    flex-direction: column;
+    transform: translateX(100%); /* closed: off-screen to the inline-start (right) */
+    visibility: hidden;
+    transition: transform var(--transition-base), visibility var(--transition-base);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+.drawer.is-open { transform: translateX(0); visibility: visible; }
+
+/* ---- Drawer header + close ---- */
+.drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border-bottom: 1px solid var(--color-border);
+}
+.drawer-title {
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-primary);
+}
+.drawer-close {
+    inline-size: 40px;
+    block-size: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    background: transparent;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    color: var(--color-text-primary);
+    font-size: 1.4rem;
+    line-height: 1;
+    cursor: pointer;
+}
+.drawer-close:hover { background: var(--color-background); }
+
+/* ---- Drawer navigation groups ---- */
+.drawer-nav {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    padding: var(--space-4);
+}
+.drawer-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+}
+.drawer-group-title {
+    margin: 0 0 var(--space-1);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-muted);
+}
+.drawer-nav a,
+.drawer-link-btn {
+    display: block;
+    inline-size: 100%;
+    padding: var(--space-3) var(--space-4);
+    background: transparent;
+    border: none;
+    border-radius: var(--radius-md);
+    color: var(--color-text-primary);
+    font-family: inherit;
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-medium);
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+}
+.drawer-nav a:hover,
+.drawer-link-btn:hover {
+    background: var(--color-background);
+    color: var(--color-primary);
+    text-decoration: none;
+}
+.drawer-logout { margin: 0; }
+
+/* ---- Progressive enhancement: switch to drawer ONLY once JS is ready ----
+   Without the .nav-ready class (JS disabled/failed), the desktop links stay
+   visible and the toggle stays hidden, so navigation remains usable. */
+@media (max-width: 1024px) {
+    .nav-ready .navbar .nav-links,
+    .nav-ready .navbar .nav-actions {
+        display: none;
+    }
+    .nav-ready .navbar .nav-toggle {
+        display: inline-flex;
+    }
+}
+
+/* ---- Desktop: never show drawer/overlay/toggle ---- */
+@media (min-width: 1025px) {
+    .drawer,
+    .drawer-overlay {
+        display: none;
+    }
+}

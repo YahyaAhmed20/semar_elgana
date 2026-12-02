@@ -3,100 +3,95 @@
 {% load qty %}
 {% block title %}سلة المشتريات - SEMAR{% endblock %}
 {% block content %}
-    <h1>سلة المشتريات</h1>
+    <header class="catalog-header">
+        <h1>سلة المشتريات</h1>
+        <p>راجع منتجاتك قبل إتمام الطلب.</p>
+    </header>
 
     {% if items %}
-        {% if available_items %}
-            <section class="section">
-                <h2>المنتجات المتاحة</h2>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>المنتج</th>
-                            <th>الخيار</th>
-                            <th>سعر الوحدة</th>
-                            <th>الكمية</th>
-                            <th>الإجمالي</th>
-                            <th>الإجراءات</th>
-                        </tr>
-                    </thead>
-                    <tbody>
+        <div class="cart-layout">
+            <div class="cart-items">
+                {% if available_items %}
+                    <section class="cart-group">
+                        <h2 class="cart-group-title">المنتجات المتاحة</h2>
                         {% for item in available_items %}
-                            <tr>
-                                <td>
-                                    {{ item.variant.product.name }}
+                            <article class="cart-item">
+                                <a class="cart-item-media" href="{% url 'catalog:product_detail' slug=item.variant.product.slug %}">
+                                    {% with image=item.variant.product.images.first %}
+                                        {% if image %}
+                                            <img src="{{ image.image.url }}" alt="{{ item.variant.product.name }}" loading="lazy">
+                                        {% else %}
+                                            <div class="media-placeholder"><span>SEMAR</span></div>
+                                        {% endif %}
+                                    {% endwith %}
+                                </a>
+                                <div class="cart-item-info">
+                                    <h3><a href="{% url 'catalog:product_detail' slug=item.variant.product.slug %}">{{ item.variant.product.name }}</a></h3>
+                                    <span class="muted">{{ item.variant.option_name }}</span>
+                                    <span class="cart-item-unit">{{ item.unit_price }} جنيه / {{ item.variant.unit }}</span>
                                     {% if item.stock_warning %}
-                                        <div class="alert" style="margin-top:.5rem;">
+                                        <div class="alert cart-stock-warning">
                                             <strong>تنبيه بخصوص المخزون:</strong>
                                             الكمية المطلوبة {{ item.quantity|qty }} {{ item.variant.unit }}،
                                             بينما المتاح حاليًا {{ item.stock_quantity|qty }} {{ item.variant.unit }}.
                                             يمكنك إتمام الطلب، لكن قد لا تتوفر الكمية كاملة.
                                         </div>
                                     {% endif %}
-                                </td>
-                                <td>{{ item.variant.option_name }}</td>
-                                <td>{{ item.unit_price }} جنيه / {{ item.variant.unit }}</td>
-                                <td>
+                                </div>
+                                <div class="cart-item-actions">
                                     <form class="inline-form" method="post" action="{% url 'cart:update' item.id %}">
                                         {% csrf_token %}
                                         <input type="number" name="quantity" min="0.001" step="0.001"
-                                               value="{{ item.quantity|qty }}" required
-                                               style="max-width:90px;display:inline-block;margin:0;">
+                                               value="{{ item.quantity|qty }}" required aria-label="الكمية">
                                         <span>{{ item.variant.unit }}</span>
-                                        <button type="submit" class="sm secondary">تحديث</button>
+                                        <button type="submit" class="btn sm secondary">تحديث</button>
                                     </form>
-                                </td>
-                                <td>{{ item.line_total }} جنيه</td>
-                                <td>
+                                    <span class="cart-item-total">{{ item.line_total }} جنيه</span>
                                     <form class="inline-form" method="post" action="{% url 'cart:remove' item.id %}">
                                         {% csrf_token %}
-                                        <button type="submit" class="sm secondary">حذف</button>
+                                        <button type="submit" class="btn sm secondary">حذف</button>
                                     </form>
-                                </td>
-                            </tr>
+                                </div>
+                            </article>
                         {% endfor %}
-                    </tbody>
-                </table>
-            </section>
-        {% else %}
-            <div class="card empty"><p>لا توجد منتجات متاحة للشراء.</p></div>
-        {% endif %}
+                    </section>
+                {% else %}
+                    <div class="card empty"><p>لا توجد منتجات متاحة للشراء.</p></div>
+                {% endif %}
 
-        {% if unavailable_items %}
-            <section class="section">
-                <h2>منتجات غير متاحة</h2>
-                <p class="muted">هذه المنتجات لم تعد متاحة للبيع. احذفها من السلة قبل إتمام الطلب.</p>
-                <ul>
-                    {% for item in unavailable_items %}
-                        <li style="margin-bottom:.6rem;">
-                            {{ item.variant.product.name }} - {{ item.variant.option_name }}
-                            <form class="inline-form" method="post" action="{% url 'cart:remove' item.id %}">
-                                {% csrf_token %}
-                                <button type="submit" class="sm secondary">حذف المنتج</button>
-                            </form>
-                        </li>
-                    {% endfor %}
-                </ul>
-            </section>
-        {% endif %}
+                {% if unavailable_items %}
+                    <section class="cart-group">
+                        <h2 class="cart-group-title">منتجات غير متاحة</h2>
+                        <p class="muted">هذه المنتجات لم تعد متاحة للبيع. احذفها من السلة قبل إتمام الطلب.</p>
+                        <ul class="cart-unavailable">
+                            {% for item in unavailable_items %}
+                                <li>
+                                    <span>{{ item.variant.product.name }} - {{ item.variant.option_name }}</span>
+                                    <form class="inline-form" method="post" action="{% url 'cart:remove' item.id %}">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn sm secondary">حذف المنتج</button>
+                                    </form>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </section>
+                {% endif %}
+            </div>
 
-        <section class="section">
-            <div class="card" style="display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between;">
-                <div>
-                    <h2 style="margin:0;">ملخص السلة</h2>
-                    <p style="margin:.3rem 0 0;">إجمالي المنتجات المتاحة: <strong>{{ subtotal }} جنيه</strong></p>
-                </div>
-                <div>
+            <aside class="cart-summary card">
+                <h2>ملخص السلة</h2>
+                <p class="cart-summary-row"><span>إجمالي المنتجات المتاحة</span><strong>{{ subtotal }} جنيه</strong></p>
+                <div class="cart-summary-cta">
                     {% if available_items and not unavailable_items %}
-                        <a class="btn" href="{% url 'orders:checkout' %}">إتمام الطلب</a>
+                        <a class="btn block" href="{% url 'orders:checkout' %}">إتمام الطلب</a>
                     {% else %}
                         <p class="muted">لا يمكن إتمام الطلب قبل معالجة المنتجات غير المتاحة.</p>
                     {% endif %}
                 </div>
-            </div>
-        </section>
+            </aside>
+        </div>
     {% else %}
-        <div class="card empty">
+        <div class="card empty cart-empty">
             <h2>سلة المشتريات فارغة</h2>
             <p>أضف بعض المنتجات إلى سلتك للبدء.</p>
             <p><a class="btn" href="{% url 'catalog:product_list' %}">تصفح المنتجات</a></p>

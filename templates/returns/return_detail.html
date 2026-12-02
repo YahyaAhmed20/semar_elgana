@@ -2,40 +2,54 @@
 {% load qty %}
 {% block title %}تفاصيل المرتجع - SEMAR{% endblock %}
 {% block content %}
-    <h1>تفاصيل المرتجع {{ return_request.reference_number }}</h1>
+    <header class="catalog-header">
+        <h1>تفاصيل المرتجع {{ return_request.reference_number }}</h1>
+    </header>
 
-    <table>
-        <tbody>
-            <tr><th>الطلب</th><td>{{ return_request.order.order_number }}</td></tr>
-            <tr><th>الحالة</th><td>{{ return_request.get_status_display }}</td></tr>
-            <tr><th>قرار المالك</th><td>{{ return_request.get_owner_decision_display }}</td></tr>
-            <tr><th>السبب العام</th><td>{{ return_request.general_reason|default:"—" }}</td></tr>
-            <tr><th>الوصف</th><td>{{ return_request.description|default:"—" }}</td></tr>
-            <tr><th>تاريخ الإنشاء</th><td>{{ return_request.created_at }}</td></tr>
-        </tbody>
-    </table>
+    <div class="order-detail">
+        <section class="card order-section">
+            <div class="table-wrap">
+                <table class="order-table return-meta">
+                    <tbody>
+                        <tr><th>الطلب</th><td>{{ return_request.order.order_number }}</td></tr>
+                        <tr><th>الحالة</th><td>{{ return_request.get_status_display }}</td></tr>
+                        <tr><th>قرار المالك</th><td>{{ return_request.get_owner_decision_display }}</td></tr>
+                        <tr><th>السبب العام</th><td>{{ return_request.general_reason|default:"—" }}</td></tr>
+                        <tr><th>الوصف</th><td>{{ return_request.description|default:"—" }}</td></tr>
+                        <tr><th>تاريخ الإنشاء</th><td>{{ return_request.created_at }}</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
 
-    <h2>العناصر</h2>
-    <table>
-        <thead>
-            <tr>
-                <th>المنتج</th>
-                <th>الكمية المطلوبة</th>
-                <th>الكمية المعتمدة</th>
-                <th>قيمة الوحدة</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for item in return_request.items.all %}
-                <tr>
-                    <td>{{ item.order_item.product_name }}</td>
-                    <td>{{ item.requested_quantity|qty }}</td>
-                    <td>{{ item.approved_quantity|default:"—"|qty }}</td>
-                    <td>{{ item.unit_value_snapshot }} جنيه</td>
-                </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+        <section class="card order-section">
+            <h2>العناصر</h2>
+            <div class="table-wrap">
+                <table class="order-table return-items">
+                    <thead>
+                        <tr>
+                            <th>المنتج</th>
+                            <th>الكمية المطلوبة</th>
+                            <th>الكمية المعتمدة</th>
+                            <th>قيمة الوحدة</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in return_request.items.all %}
+                            <tr>
+                                <td>{{ item.order_item.product_name }}</td>
+                                <td>{{ item.requested_quantity|qty }}</td>
+                                <td>{{ item.approved_quantity|default:"—"|qty }}</td>
+                                <td>{{ item.unit_value_snapshot }} جنيه</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
 
-    <p><a class="btn secondary" href="{% url 'returns:list' %}">رجوع</a></p>
+    <p class="order-back">
+        <a class="btn outline" href="{% url 'returns:list' %}">رجوع</a>
+    </p>
 {% endblock %}

@@ -1,10 +1,13 @@
 {% extends "base.html" %}
-{% block title %}المتجر - SEMAR{% endblock %}
+{% block title %}{% if category %}{{ category.name }} - SEMAR{% else %}المتجر - SEMAR{% endif %}{% endblock %}
 {% block content %}
-    <h1>{% if category %}{{ category.name }}{% else %}المتجر{% endif %}</h1>
+    <header class="catalog-header">
+        <h1>{% if category %}{{ category.name }}{% else %}المتجر{% endif %}</h1>
+        <p>{% if category %}تصفّح منتجات قسم {{ category.name }}.{% else %}تسوّق منتجات طازجة من متجر SEMAR.{% endif %}</p>
+    </header>
 
-    <form method="get" action="{% url 'catalog:product_list' %}" class="card" style="display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;">
-        <input type="search" name="q" value="{{ search_query }}" placeholder="ابحث عن منتج..." style="flex:1;min-width:200px;margin:0;">
+    <form method="get" action="{% url 'catalog:product_list' %}" class="catalog-search card">
+        <input type="search" name="q" value="{{ search_query }}" placeholder="ابحث عن منتج..." aria-label="بحث">
         <button type="submit">بحث</button>
         {% if search_query %}
             <a class="btn outline" href="{% url 'catalog:product_list' %}">مسح</a>
@@ -12,25 +15,29 @@
     </form>
 
     {% if categories %}
-        <section class="section">
-            <div class="grid categories">
-                {% for category_node in categories %}
-                    <a class="category-card" href="{% url 'catalog:category_products' category_node.slug %}">
-                        <span class="cat-name">{{ category_node.name }}</span>
-                    </a>
-                {% endfor %}
-            </div>
-        </section>
+        <nav class="filter-chips" aria-label="تصفية حسب القسم">
+            <a class="chip{% if not category %} is-active{% endif %}" href="{% url 'catalog:product_list' %}">الكل</a>
+            {% for category_node in categories %}
+                <a class="chip{% if category and category.slug == category_node.slug %} is-active{% endif %}" href="{% url 'catalog:category_products' category_node.slug %}">{{ category_node.name }}</a>
+            {% endfor %}
+        </nav>
     {% endif %}
 
+    <div class="results-bar">
+        <span>{% if search_query %}نتائج البحث عن «{{ search_query }}»{% else %}جميع المنتجات{% endif %}</span>
+        <span class="muted">عدد المنتجات: {{ page_obj.paginator.count }}</span>
+    </div>
+
     {% if products %}
-        <div class="grid products">
+        <div class="grid products catalog-grid">
             {% for product in products %}
                 <article class="product-card">
                     <a class="thumb" href="{% url 'catalog:product_detail' slug=product.slug %}">
                         {% with image=product.images.first %}
                             {% if image %}
                                 <img src="{{ image.image.url }}" alt="{{ product.name }}" loading="lazy">
+                            {% else %}
+                                <div class="media-placeholder"><span>SEMAR</span></div>
                             {% endif %}
                         {% endwith %}
                     </a>
@@ -48,19 +55,32 @@
         </div>
 
         {% if page_obj.has_other_pages %}
-            <nav style="display:flex;gap:.6rem;align-items:center;justify-content:center;margin-top:1.6rem;">
+            <nav class="pagination" aria-label="الصفحات">
                 {% if page_obj.has_previous %}
-                    <a class="btn outline" href="?page={{ page_obj.previous_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}">السابق</a>
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}">السابق</a>
+                {% else %}
+                    <span class="page-link is-disabled" aria-disabled="true">السابق</span>
                 {% endif %}
-                <span class="muted">صفحة {{ page_obj.number }} من {{ page_obj.paginator.num_pages }}</span>
+                {% for page_number in page_obj.paginator.page_range %}
+                    {% if page_number == page_obj.number %}
+                        <span class="page-link is-active" aria-current="page">{{ page_number }}</span>
+                    {% else %}
+                        <a class="page-link" href="?page={{ page_number }}{% if search_query %}&q={{ search_query }}{% endif %}">{{ page_number }}</a>
+                    {% endif %}
+                {% endfor %}
                 {% if page_obj.has_next %}
-                    <a class="btn outline" href="?page={{ page_obj.next_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}">التالي</a>
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}">التالي</a>
+                {% else %}
+                    <span class="page-link is-disabled" aria-disabled="true">التالي</span>
                 {% endif %}
             </nav>
         {% endif %}
     {% else %}
         <div class="card empty">
             <p>لا توجد منتجات مطابقة.</p>
+            {% if search_query or category %}
+                <p><a class="btn outline" href="{% url 'catalog:product_list' %}">عرض كل المنتجات</a></p>
+            {% endif %}
         </div>
     {% endif %}
 {% endblock %}

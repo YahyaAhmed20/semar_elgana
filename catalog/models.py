@@ -1,8 +1,11 @@
 from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.db import models
+from cloudinary_storage.storage import MediaCloudinaryStorage
 
 from .validators import validate_catalog_image
+
+_cloudinary_storage = MediaCloudinaryStorage()
 
 
 class Category(models.Model):
@@ -17,6 +20,7 @@ class Category(models.Model):
     image = models.ImageField(
         "صورة القسم",
         upload_to="catalog/categories/",
+        storage=_cloudinary_storage,
         blank=True,
         validators=[validate_catalog_image],
     )
@@ -158,6 +162,7 @@ class ProductImage(models.Model):
     image = models.ImageField(
         "الصورة",
         upload_to="catalog/products/",
+        storage=_cloudinary_storage,
         validators=[validate_catalog_image],
     )
     alt_text = models.CharField(

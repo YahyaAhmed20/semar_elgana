@@ -2,23 +2,22 @@
 {% load qty %}
 {% block title %}إدارة المخزون - SEMAR{% endblock %}
 {% block content %}
-    <div style="display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between;margin-bottom:1.2rem;">
+    <div class="section-head">
         <div>
-            <h1 style="margin:0;">إدارة المخزون</h1>
-            <p class="muted" style="margin:.3rem 0 0;">متابعة الأرصدة وحدود التنبيه وحركات المخزون.</p>
+            <h1>إدارة المخزون</h1>
+            <p class="muted">متابعة الأرصدة وحدود التنبيه وحركات المخزون.</p>
         </div>
-        <div style="display:flex;gap:.5rem;flex-wrap:wrap;">
+        <div class="section-actions">
             <a class="btn" href="{% url 'inventory:movement_create' %}">تسجيل حركة مخزون</a>
             <a class="btn outline" href="{% url 'inventory:movements' %}">سجل الحركات</a>
         </div>
     </div>
 
-    <form method="get" class="card" style="display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;">
+    <form method="get" class="card filter-bar">
         <input type="search" name="search" value="{{ search }}"
-               placeholder="اسم المنتج أو الخيار أو القسم"
-               style="flex:1;min-width:220px;margin:0;">
-        <label style="display:flex;align-items:center;gap:.4rem;margin:0;font-weight:600;">
-            <input type="checkbox" name="low_stock" value="1" style="width:auto;margin:0;"
+               placeholder="اسم المنتج أو الخيار أو القسم">
+        <label class="checkbox-row">
+            <input type="checkbox" name="low_stock" value="1"
                    {% if low_stock_only %}checked{% endif %}>
             المخزون المنخفض فقط
         </label>
@@ -27,8 +26,8 @@
     </form>
 
     {% if inventory_items %}
-        <div class="card" style="padding:0;overflow:hidden;margin-top:1.2rem;">
-            <table style="margin:0;box-shadow:none;border-radius:0;">
+        <div class="card table-wrap section">
+            <table class="order-table">
                 <thead>
                     <tr>
                         <th>المنتج</th>
@@ -54,15 +53,15 @@
                                     {% csrf_token %}
                                     <input type="number" name="low_stock_threshold" min="0" step="0.001"
                                            value="{{ item.low_stock_threshold|qty }}" required
-                                           style="max-width:90px;display:inline-block;margin:0;">
+                                           class="threshold-input">
                                     <button type="submit" class="btn sm secondary">تحديث الحد</button>
                                 </form>
                             </td>
                             <td>
                                 {% if item.is_low_stock %}
-                                    <span class="btn sm" style="background:var(--danger);cursor:default;">مخزون منخفض</span>
+                                    <span class="badge badge--danger">مخزون منخفض</span>
                                 {% else %}
-                                    <span class="btn sm" style="background:var(--green);cursor:default;">متوفر</span>
+                                    <span class="badge badge--success">متوفر</span>
                                 {% endif %}
                             </td>
                             <td>{{ item.stock_updated_at|date:"Y-m-d H:i"|default:"-" }}</td>
@@ -76,7 +75,7 @@
             </table>
         </div>
     {% else %}
-        <div class="card empty" style="margin-top:1.2rem;">
+        <div class="card empty section">
             <p>لا توجد منتجات أو خيارات مطابقة للبحث.</p>
         </div>
     {% endif %}

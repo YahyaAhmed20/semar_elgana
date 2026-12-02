@@ -1,16 +1,18 @@
 {% extends "base.html" %}
 {% block title %}مناطق التوصيل - SEMAR{% endblock %}
 {% block content %}
-    <div style="display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between;margin-bottom:1.2rem;">
-        <h1 style="margin:0;">مناطق التوصيل</h1>
+    <div class="section-head">
+        <div>
+            <h1>مناطق التوصيل</h1>
+        </div>
         {% if can_manage %}
             <a class="btn" href="{% url 'delivery:create' %}">إضافة منطقة توصيل</a>
         {% endif %}
     </div>
 
     {% if zones %}
-        <div class="card" style="padding:0;overflow:hidden;">
-            <table style="margin:0;box-shadow:none;border-radius:0;">
+        <div class="card table-wrap">
+            <table class="order-table">
                 <thead>
                     <tr>
                         <th>اسم المنطقة</th>
@@ -37,7 +39,7 @@
                             <td>{% if zone.is_active %}نشطة{% else %}غير نشطة{% endif %}</td>
                             {% if can_manage %}
                                 <td>
-                                    <div style="display:flex;gap:.4rem;flex-wrap:wrap;">
+                                    <div class="section-actions">
                                         <a class="btn sm outline" href="{% url 'delivery:update' zone.id %}">تعديل</a>
                                         {% if zone.is_active %}
                                             <form class="inline-form" method="post"

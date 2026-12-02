@@ -2,106 +2,157 @@
 {% load qty %}
 {% block title %}إدارة المرتجع - SEMAR{% endblock %}
 {% block content %}
-    <h1>إدارة المرتجع {{ return_request.reference_number }}</h1>
+    <header class="catalog-header">
+        <h1>إدارة المرتجع {{ return_request.reference_number }}</h1>
+    </header>
 
-    <table>
-        <tbody>
-            <tr><th>الطلب</th><td>{{ return_request.order.order_number }}</td></tr>
-            <tr><th>العميل</th><td>{{ return_request.customer.email }}</td></tr>
-            <tr><th>الحالة</th><td>{{ return_request.get_status_display }}</td></tr>
-            <tr><th>قرار المالك</th><td>{{ return_request.get_owner_decision_display }}</td></tr>
-            <tr><th>المبلغ المعتمد</th><td>{{ return_request.approved_amount|default:"—" }}</td></tr>
-        </tbody>
-    </table>
+    <div class="order-detail">
+        <section class="card order-section">
+            <div class="table-wrap">
+                <table class="order-table return-meta">
+                    <tbody>
+                        <tr><th>الطلب</th><td>{{ return_request.order.order_number }}</td></tr>
+                        <tr><th>العميل</th><td>{{ return_request.customer.email }}</td></tr>
+                        <tr><th>الحالة</th><td>{{ return_request.get_status_display }}</td></tr>
+                        <tr><th>قرار المالك</th><td>{{ return_request.get_owner_decision_display }}</td></tr>
+                        <tr><th>المبلغ المعتمد</th><td>{{ return_request.approved_amount|default:"—" }}</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
 
-    <h2>المراجعة (اعتماد / رفض)</h2>
-    <form method="post" action="{% url 'returns:review' return_request.id %}">
-        {% csrf_token %}
-        <label for="decision">القرار</label>
-        <select id="decision" name="decision">
-            <option value="approved">موافق</option>
-            <option value="rejected">مرفوض</option>
-        </select>
-        <table>
-            <thead>
-                <tr><th>عنصر المرتجع</th><th>الكمية المعتمدة</th></tr>
-            </thead>
-            <tbody>
-                {% for item in return_request.items.all %}
-                    <tr>
-                        <td>#{{ item.id }} — {{ item.order_item.product_name }}</td>
-                        <td>
-                            <input type="hidden" name="return_item_id" value="{{ item.id }}">
-                            <input type="number" name="approved_quantity" step="0.001" min="0"
-                                   value="{{ item.approved_quantity|default:0|qty }}">
-                        </td>
-                    </tr>
+        <section class="card order-section">
+            <div class="section-head">
+                <h2>المراجعة (اعتماد / رفض)</h2>
+            </div>
+            <form method="post" action="{% url 'returns:review' return_request.id %}">
+                {% csrf_token %}
+                <div class="field">
+                    <label for="decision">القرار</label>
+                    <select id="decision" name="decision">
+                        <option value="approved">موافق</option>
+                        <option value="rejected">مرفوض</option>
+                    </select>
+                </div>
+                <div class="table-wrap">
+                    <table class="order-table">
+                        <thead>
+                            <tr><th>عنصر المرتجع</th><th>الكمية المعتمدة</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for item in return_request.items.all %}
+                                <tr>
+                                    <td>#{{ item.id }} — {{ item.order_item.product_name }}</td>
+                                    <td>
+                                        <input type="hidden" name="return_item_id" value="{{ item.id }}">
+                                        <input type="number" name="approved_quantity" step="0.001" min="0"
+                                               value="{{ item.approved_quantity|default:0|qty }}">
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn">إرسال المراجعة</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="card order-section">
+            <div class="section-head">
+                <h2>الاستلام</h2>
+            </div>
+            <form method="post" action="{% url 'returns:receive' return_request.id %}">
+                {% csrf_token %}
+                <div class="table-wrap">
+                    <table class="order-table">
+                        <thead>
+                            <tr><th>عنصر المرتجع</th><th>الكمية المستلمة</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for item in return_request.items.all %}
+                                <tr>
+                                    <td>#{{ item.id }} — {{ item.order_item.product_name }}</td>
+                                    <td>
+                                        <input type="hidden" name="return_item_id" value="{{ item.id }}">
+                                        <input type="number" name="quantity" step="0.001" min="0.001">
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="field">
+                    <label for="receive_note">ملاحظة</label>
+                    <input type="text" id="receive_note" name="note">
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn">تسجيل الاستلام</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="card order-section">
+            <div class="section-head">
+                <h2>إعادة التخزين</h2>
+            </div>
+            <form method="post" action="{% url 'returns:restock' %}">
+                {% csrf_token %}
+                {% for receipt in return_request.receipts.all %}
+                    {% for receipt_item in receipt.items.all %}
+                        {% for inspection_item in receipt_item.inspection_items.all %}
+                            <label class="checkbox-row">
+                                <input type="checkbox" name="inspection_item_ids" value="{{ inspection_item.id }}">
+                                عنصر فحص #{{ inspection_item.id }} — صالح {{ inspection_item.restock_eligible_quantity|qty }}
+                            </label>
+                        {% endfor %}
+                    {% endfor %}
+                {% empty %}
+                    <p class="muted">لا توجد عناصر فحص لإعادة التخزين.</p>
                 {% endfor %}
-            </tbody>
-        </table>
-        <p><button type="submit">إرسال المراجعة</button></p>
-    </form>
+                {% if return_request.receipts.all %}
+                    <div class="form-actions">
+                        <button type="submit" class="btn">إعادة التخزين</button>
+                    </div>
+                {% endif %}
+            </form>
+        </section>
 
-    <h2>الاستلام</h2>
-    <form method="post" action="{% url 'returns:receive' return_request.id %}">
-        {% csrf_token %}
-        <table>
-            <thead>
-                <tr><th>عنصر المرتجع</th><th>الكمية المستلمة</th></tr>
-            </thead>
-            <tbody>
-                {% for item in return_request.items.all %}
-                    <tr>
-                        <td>#{{ item.id }} — {{ item.order_item.product_name }}</td>
-                        <td>
-                            <input type="hidden" name="return_item_id" value="{{ item.id }}">
-                            <input type="number" name="quantity" step="0.001" min="0.001">
-                        </td>
-                    </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-        <label for="receive_note">ملاحظة</label>
-        <input type="text" id="receive_note" name="note">
-        <p><button type="submit">تسجيل الاستلام</button></p>
-    </form>
+        <section class="card order-section">
+            <div class="section-head">
+                <h2>التسوية النقدية</h2>
+            </div>
+            <form method="post" action="{% url 'returns:settle' return_request.id %}">
+                {% csrf_token %}
+                <div class="field">
+                    <label for="amount">المبلغ</label>
+                    <input type="number" id="amount" name="amount" step="0.01" min="0.01">
+                </div>
+                <div class="field">
+                    <label for="settle_note">ملاحظة</label>
+                    <input type="text" id="settle_note" name="note">
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn">تسوية المبلغ</button>
+                </div>
+            </form>
+        </section>
 
-    <h2>إعادة التخزين</h2>
-    <form method="post" action="{% url 'returns:restock' %}">
-        {% csrf_token %}
-        {% for receipt in return_request.receipts.all %}
-            {% for receipt_item in receipt.items.all %}
-                {% for inspection_item in receipt_item.inspection_items.all %}
-                    <label style="display:block;font-weight:400;">
-                        <input type="checkbox" name="inspection_item_ids" value="{{ inspection_item.id }}"
-                               style="width:auto;">
-                        عنصر فحص #{{ inspection_item.id }} — صالح {{ inspection_item.restock_eligible_quantity|qty }}
-                    </label>
-                {% endfor %}
-            {% endfor %}
-        {% empty %}
-            <p class="muted">لا توجد عناصر فحص لإعادة التخزين.</p>
-        {% endfor %}
-        {% if return_request.receipts.all %}
-            <p><button type="submit">إعادة التخزين</button></p>
-        {% endif %}
-    </form>
+        <section class="card order-section">
+            <div class="section-head">
+                <h2>إغلاق الطلب</h2>
+            </div>
+            <form method="post" action="{% url 'returns:close' return_request.id %}">
+                {% csrf_token %}
+                <div class="form-actions">
+                    <button type="submit" class="btn">إغلاق</button>
+                </div>
+            </form>
+        </section>
+    </div>
 
-    <h2>التسوية النقدية</h2>
-    <form method="post" action="{% url 'returns:settle' return_request.id %}">
-        {% csrf_token %}
-        <label for="amount">المبلغ</label>
-        <input type="number" id="amount" name="amount" step="0.01" min="0.01">
-        <label for="settle_note">ملاحظة</label>
-        <input type="text" id="settle_note" name="note">
-        <p><button type="submit">تسوية المبلغ</button></p>
-    </form>
-
-    <h2>إغلاق الطلب</h2>
-    <form method="post" action="{% url 'returns:close' return_request.id %}">
-        {% csrf_token %}
-        <p><button type="submit">إغلاق</button></p>
-    </form>
-
-    <p><a class="btn secondary" href="{% url 'returns:manage_list' %}">رجوع</a></p>
+    <p class="order-back">
+        <a class="btn outline" href="{% url 'returns:manage_list' %}">رجوع</a>
+    </p>
 {% endblock %}

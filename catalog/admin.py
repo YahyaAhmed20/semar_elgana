@@ -1,5 +1,6 @@
 from django.contrib import admin, messages
 from django.core.exceptions import ValidationError
+from django.utils.html import format_html
 
 from accounts.permissions import is_store_owner
 
@@ -59,11 +60,13 @@ class CatalogInlinePermissionsMixin:
 @admin.register(Category)
 class CategoryAdmin(CatalogAdminPermissionsMixin, admin.ModelAdmin):
     list_display = (
+        "image_preview",
         "name",
         "parent",
         "is_active",
         "display_order",
     )
+    readonly_fields = ("image_preview",)
     list_filter = (
         "is_active",
         "parent",
@@ -82,6 +85,16 @@ class CategoryAdmin(CatalogAdminPermissionsMixin, admin.ModelAdmin):
         "name",
     )
 
+    @admin.display(description="صورة التصنيف")
+    def image_preview(self, obj):
+        if obj.image:
+            return format_html(
+                '<img src="{}" style="max-width:120px;border-radius:8px;" alt="{}">',
+                obj.image.url,
+                obj.name,
+            )
+        return "—"
+
 
 class ProductImageInline(
     CatalogInlinePermissionsMixin,
@@ -89,7 +102,7 @@ class ProductImageInline(
 ):
     model = ProductImage
     extra = 1
-    can_delete = False
+    can_delete = True
     fields = (
         "image",
         "alt_text",
@@ -212,10 +225,12 @@ class ProductImageAdmin(
     admin.ModelAdmin,
 ):
     list_display = (
+        "image_preview",
         "product",
         "alt_text",
         "display_order",
     )
+    readonly_fields = ("image_preview",)
     search_fields = (
         "product__name",
         "alt_text",
@@ -224,8 +239,15 @@ class ProductImageAdmin(
         "product__category",
     )
 
-    def has_delete_permission(self, request, obj=None):
-        return False
+    @admin.display(description="الصورة")
+    def image_preview(self, obj):
+        if obj.image:
+            return format_html(
+                '<img src="{}" style="max-width:120px;border-radius:8px;" alt="{}">',
+                obj.image.url,
+                obj.alt_text or obj.product.name,
+            )
+        return "—"
 
 
 @admin.register(ProductVariant)

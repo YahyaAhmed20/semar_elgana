@@ -2,17 +2,19 @@
 {% load qty %}
 {% block title %}سجل حركات المخزون - SEMAR{% endblock %}
 {% block content %}
-    <div style="display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between;margin-bottom:1.2rem;">
-        <h1 style="margin:0;">سجل حركات المخزون</h1>
-        <div style="display:flex;gap:.5rem;flex-wrap:wrap;">
+    <div class="section-head">
+        <div>
+            <h1>سجل حركات المخزون</h1>
+        </div>
+        <div class="section-actions">
             <a class="btn outline" href="{% url 'inventory:list' %}">إدارة المخزون</a>
             <a class="btn" href="{% url 'inventory:movement_create' %}">تسجيل حركة جديدة</a>
         </div>
     </div>
 
     {% if selected_variant %}
-        <div class="card" style="display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between;">
-            <p style="margin:0;">
+        <div class="card filter-bar section">
+            <p class="filter-bar-text">
                 حركات: <strong>{{ selected_variant.product.name }} - {{ selected_variant.option_name }}</strong>
             </p>
             <a class="btn sm outline" href="{% url 'inventory:movements' %}">عرض كل الحركات</a>
@@ -20,8 +22,8 @@
     {% endif %}
 
     {% if movements %}
-        <div class="card" style="padding:0;overflow:hidden;margin-top:1.2rem;">
-            <table style="margin:0;box-shadow:none;border-radius:0;">
+        <div class="card table-wrap section">
+            <table class="order-table">
                 <thead>
                     <tr>
                         <th>التاريخ</th>
@@ -59,7 +61,7 @@
         </div>
         <p class="muted">يتم عرض آخر 100 حركة كحد أقصى.</p>
     {% else %}
-        <div class="card empty" style="margin-top:1.2rem;">
+        <div class="card empty section">
             <p>لا توجد حركات مخزون مسجلة.</p>
         </div>
     {% endif %}

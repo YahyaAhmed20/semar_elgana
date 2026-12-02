@@ -1,0 +1,99 @@
+/* ==========================================================================
+   SEMAR — CSS Foundation (Task 2.2)
+   Mobile-first, RTL-first foundational layer.
+   Tokens live in tokens.css. This file only adds safe, low-specificity
+   document defaults + accessible focus + small utilities. It does NOT
+   redesign components or override the legacy inline <style> in base.html.
+   Loaded AFTER tokens.css and BEFORE the inline <style>.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. BOX-SIZING RESET
+   base.html already has `* { box-sizing: border-box; }`. This is the same
+   value (idempotent) extended to pseudo-elements, which the legacy rule
+   does not cover. No conflict — same declaration value.
+   -------------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+/* --------------------------------------------------------------------------
+   2. DOCUMENT DEFAULTS (safe, non-conflicting)
+   Prevent iOS text auto-inflation. Does not alter colors, fonts or layout.
+   -------------------------------------------------------------------------- */
+html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+/* --------------------------------------------------------------------------
+   3. MEDIA DEFAULTS
+   Keep images/video within their container. Existing component rules such as
+   `.product-card .thumb img { width:100%; height:100%; object-fit:cover }`
+   have higher specificity and win, so existing image layouts are unchanged.
+   -------------------------------------------------------------------------- */
+img,
+video {
+    max-width: 100%;
+    height: auto;
+}
+
+/* --------------------------------------------------------------------------
+   4. ACCESSIBLE FOCUS (keyboard only)
+   Adds a visible ring for keyboard users on elements that currently have no
+   focus style (links, buttons, [tabindex]). Existing input/select/textarea
+   :focus indicators are left intact (not removed). No !important used.
+   Uses the approved focus token from tokens.css.
+   -------------------------------------------------------------------------- */
+a:focus-visible,
+button:focus-visible,
+[tabindex]:focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+}
+
+/* --------------------------------------------------------------------------
+   5. UTILITY — visually hidden (accessible labels)
+   Reusable, opt-in only; applies to nothing unless the class is used.
+   -------------------------------------------------------------------------- */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* --------------------------------------------------------------------------
+   6. BREAKPOINTS (documentation only — NOT custom properties)
+   Approved: 480px (small mobile), 760px (mobile→tablet),
+             1024px (tablet→desktop), 1280px (desktop→wide).
+   CSS variables cannot be used inside @media conditions; use the literal
+   pixel values above in future layers (Task 2.3+). No layout rules here.
+
+   Reduced-motion support already lives in tokens.css and is intentionally
+   NOT duplicated here.
+   -------------------------------------------------------------------------- */
+
+/* --------------------------------------------------------------------------
+   7. PAGE SHELL — sticky footer via flex (no fixed/absolute positioning)
+   Keeps the footer at the bottom of the viewport on short pages while
+   remaining in normal flow after long content. Higher specificity than the
+   legacy inline `body` rule so the token background wins without editing it.
+   -------------------------------------------------------------------------- */
+html body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background: var(--color-background);
+}
+body > main {
+    flex: 1;
+}

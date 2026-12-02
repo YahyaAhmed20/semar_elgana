@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 {% block title %}{{ page_title }} - SEMAR{% endblock %}
 {% block content %}
-    <div class="auth-wrap" style="max-width:560px;">
+    <div class="form-narrow">
         <div class="card">
-            <h1 style="text-align:center;">{{ page_title }}</h1>
+            <h1 class="form-title">{{ page_title }}</h1>
 
             <form method="post">
                 {% csrf_token %}
@@ -32,8 +32,8 @@
                            value="{% if form_data %}{{ form_data.estimated_delivery_minutes }}{% elif zone %}{{ zone.estimated_delivery_minutes }}{% endif %}">
                 </div>
 
-                <div style="display:flex;gap:.6rem;margin-top:1.2rem;">
-                    <button type="submit">حفظ</button>
+                <div class="form-actions">
+                    <button type="submit" class="btn">حفظ</button>
                     <a class="btn outline" href="{% url 'delivery:list' %}">إلغاء</a>
                 </div>
             </form>

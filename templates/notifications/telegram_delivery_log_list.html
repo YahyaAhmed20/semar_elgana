@@ -1,39 +1,47 @@
 {% extends "base.html" %}
 {% block title %}سجل Telegram - SEMAR{% endblock %}
 {% block content %}
-    <h1>سجل تسليم Telegram</h1>
-    <p><a class="btn secondary" href="{% url 'notifications:list' %}">رجوع</a></p>
+    <div class="section-head">
+        <div>
+            <h1>سجل تسليم Telegram</h1>
+        </div>
+        <a class="btn outline" href="{% url 'notifications:list' %}">رجوع</a>
+    </div>
 
     {% if logs %}
-        <table>
-            <thead>
-                <tr>
-                    <th>مفتاح الحدث</th>
-                    <th>النوع</th>
-                    <th>الحالة</th>
-                    <th>المحاولات</th>
-                    <th>قابل لإعادة المحاولة</th>
-                    <th>آخر محاولة</th>
-                    <th>وقت النجاح</th>
-                    <th>الخطأ</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for log in logs %}
+        <div class="card table-wrap">
+            <table class="order-table">
+                <thead>
                     <tr>
-                        <td>{{ log.event_key }}</td>
-                        <td>{{ log.get_event_type_display }}</td>
-                        <td>{{ log.get_status_display }}</td>
-                        <td>{{ log.attempts }}</td>
-                        <td>{% if log.retryable %}نعم{% else %}لا{% endif %}</td>
-                        <td>{{ log.last_attempt_at|default:"—" }}</td>
-                        <td>{{ log.sent_at|default:"—" }}</td>
-                        <td>{{ log.error_description|default:"—" }}</td>
+                        <th>مفتاح الحدث</th>
+                        <th>النوع</th>
+                        <th>الحالة</th>
+                        <th>المحاولات</th>
+                        <th>قابل لإعادة المحاولة</th>
+                        <th>آخر محاولة</th>
+                        <th>وقت النجاح</th>
+                        <th>الخطأ</th>
                     </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    {% for log in logs %}
+                        <tr>
+                            <td>{{ log.event_key }}</td>
+                            <td>{{ log.get_event_type_display }}</td>
+                            <td>{{ log.get_status_display }}</td>
+                            <td>{{ log.attempts }}</td>
+                            <td>{% if log.retryable %}نعم{% else %}لا{% endif %}</td>
+                            <td>{{ log.last_attempt_at|default:"—" }}</td>
+                            <td>{{ log.sent_at|default:"—" }}</td>
+                            <td>{{ log.error_description|default:"—" }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
     {% else %}
-        <p>لا توجد سجلات تسليم.</p>
+        <div class="card empty">
+            <p>لا توجد سجلات تسليم.</p>
+        </div>
     {% endif %}
 {% endblock %}

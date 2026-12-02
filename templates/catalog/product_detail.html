@@ -2,70 +2,73 @@
 {% load qty %}
 {% block title %}{{ product.name }} - SEMAR{% endblock %}
 {% block content %}
-    <div class="product-detail">
-        <div class="card">
+    <nav class="breadcrumb" aria-label="مسار التصفح">
+        <a href="{% url 'catalog:home' %}">الرئيسية</a>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'catalog:product_list' %}">المتجر</a>
+        <span aria-hidden="true">/</span>
+        <span>{{ product.name }}</span>
+    </nav>
+
+    <div class="pd-grid">
+        <div class="pd-gallery card">
+            {% with main_image=product.images.first %}
+                {% if main_image %}
+                    <img class="pd-main-image" src="{{ main_image.image.url }}" alt="{{ product.name }}">
+                {% else %}
+                    <div class="media-placeholder media-placeholder--lg"><span>SEMAR</span></div>
+                {% endif %}
+            {% endwith %}
             {% if product.images.all %}
-                <div class="grid" style="grid-template-columns:1fr;gap:.8rem;">
+                <div class="pd-thumbs">
                     {% for image in product.images.all %}
-                        <img src="{{ image.image.url }}" alt="{{ image.alt_text|default:product.name }}"
-                             style="width:100%;height:auto;border-radius:12px;">
+                        <a class="pd-thumb" href="{{ image.image.url }}">
+                            <img src="{{ image.image.url }}" alt="{{ image.alt_text|default:product.name }}" loading="lazy">
+                        </a>
                     {% endfor %}
-                </div>
-            {% else %}
-                <div class="thumb" style="aspect-ratio:1/1;background:var(--green-light);border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--muted);">
-                    لا توجد صورة
                 </div>
             {% endif %}
         </div>
 
-        <div>
+        <div class="pd-info">
             <span class="cat muted">{{ product.category.name }}</span>
-            <h1 style="margin:.3rem 0 .6rem;">{{ product.name }}</h1>
+            <h1>{{ product.name }}</h1>
             {% if product.description %}
-                <p>{{ product.description }}</p>
+                <p class="pd-desc">{{ product.description }}</p>
             {% endif %}
 
-            <h2 style="margin-top:1.4rem;">الخيارات المتاحة</h2>
             {% if product.available_variants %}
-                <table>
-                    <thead>
-                        <tr>
-                            <th>الخيار</th>
-                            <th>الوزن / الكمية</th>
-                            <th>السعر</th>
-                            <th>الإضافة للسلة</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for variant in product.available_variants %}
-                            <tr>
-                                <td>{{ variant.option_name }}</td>
-                                <td>{{ variant.quantity_value|qty }} {{ variant.unit }}</td>
-                                <td class="price">{{ variant.sale_price }} جنيه</td>
-                                <td>
-                                    {% if user.role == 'customer' %}
-                                        <form class="inline-form" method="post" action="{% url 'cart:add' %}">
-                                            {% csrf_token %}
-                                            <input type="hidden" name="variant_id" value="{{ variant.id }}">
-                                            <input type="number" name="quantity" value="1" min="0.001" step="0.001"
-                                                   style="max-width:80px;display:inline-block;margin:0;">
-                                            <button type="submit" class="sm">أضف</button>
-                                        </form>
-                                    {% elif user.is_authenticated %}
-                                        <span class="muted" style="font-size:.85rem;">السلة متاحة للعملاء فقط</span>
-                                    {% else %}
-                                        <a class="btn sm outline" href="{% url 'account_login' %}">سجّل الدخول للإضافة</a>
-                                    {% endif %}
-                                </td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+                <h2 class="pd-variants-title">الخيارات المتاحة</h2>
+                <div class="pd-variants">
+                    {% for variant in product.available_variants %}
+                        <div class="pd-variant">
+                            <div class="pd-variant-head">
+                                <span class="pd-variant-name">{{ variant.option_name }}</span>
+                                <span class="muted">{{ variant.quantity_value|qty }} {{ variant.unit }}</span>
+                            </div>
+                            <div class="pd-variant-price">{{ variant.sale_price }} جنيه</div>
+                            {% if user.role == 'customer' %}
+                                <form class="pd-add" method="post" action="{% url 'cart:add' %}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="variant_id" value="{{ variant.id }}">
+                                    <input type="number" name="quantity" value="1" min="0.001" step="0.001" aria-label="الكمية">
+                                    <button type="submit" class="btn sm">أضف للسلة</button>
+                                </form>
+                            {% elif user.is_authenticated %}
+                                <span class="muted pd-note">السلة متاحة للعملاء فقط</span>
+                            {% else %}
+                                <a class="btn sm outline" href="{% url 'account_login' %}">سجّل الدخول للإضافة</a>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
             {% else %}
-                <div class="card empty"><p>لا توجد خيارات متاحة للبيع حاليًا.</p></div>
+                <div class="card empty">
+                    <p>لا توجد خيارات متاحة حاليًا.</p>
+                </div>
             {% endif %}
 
-            <p style="margin-top:1.4rem;">
+            <p class="pd-back">
                 <a class="btn outline" href="{% url 'catalog:product_list' %}">رجوع للمتجر</a>
             </p>
         </div>

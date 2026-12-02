@@ -2,17 +2,17 @@
 {% load qty %}
 {% block title %}خيارات البيع - {{ product.name }}{% endblock %}
 {% block content %}
-    <div style="display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between;margin-bottom:1.2rem;">
+    <div class="section-head">
         <div>
-            <h1 style="margin:0;">خيارات البيع</h1>
-            <p class="muted" style="margin:.3rem 0 0;">المنتج: {{ product.name }}</p>
+            <h1>خيارات البيع</h1>
+            <p class="muted">المنتج: {{ product.name }}</p>
         </div>
         <a class="btn" href="{% url 'catalog:manage_variant_create' product.id %}">إضافة خيار بيع</a>
     </div>
 
     {% if product.variants.all %}
-        <div class="card" style="padding:0;overflow:hidden;">
-            <table style="margin:0;box-shadow:none;border-radius:0;">
+        <div class="card table-wrap">
+            <table class="order-table">
                 <thead>
                     <tr>
                         <th>الخيار</th>
@@ -36,7 +36,7 @@
                             <td>{{ variant.display_order }}</td>
                             <td>{% if variant.is_available %}متاح{% else %}معطّل{% endif %}</td>
                             <td>
-                                <div style="display:flex;gap:.4rem;flex-wrap:wrap;">
+                                <div class="section-actions">
                                     <a class="btn sm outline"
                                        href="{% url 'catalog:manage_variant_update' variant.id %}">تعديل</a>
                                     <form class="inline-form" method="post"
@@ -63,7 +63,7 @@
         </div>
     {% endif %}
 
-    <p style="margin-top:1.2rem;">
+    <p class="order-back">
         <a class="btn outline" href="{% url 'catalog:manage_product_update' product.id %}">رجوع للمنتج</a>
     </p>
 {% endblock %}

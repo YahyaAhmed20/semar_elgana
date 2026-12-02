@@ -3,14 +3,16 @@
 {% block content %}
     <div class="auth-wrap">
         <div class="card">
-            <h1 style="text-align:center;">تعذّر تسجيل الدخول عبر {{ provider.name|default:"Google" }}</h1>
-            <p class="muted" style="text-align:center;">
-                حدث خطأ أثناء محاولة تسجيل الدخول باستخدام حسابك الخارجي.
-                يرجى المحاولة مرة أخرى.
-            </p>
-            <p style="text-align:center;">
-                <a class="btn" href="{% url 'account_login' %}">حاول مجددًا</a>
-            </p>
+            <div class="auth-head">
+                <h1>تعذّر تسجيل الدخول عبر {{ provider.name|default:"Google" }}</h1>
+                <p class="muted">
+                    حدث خطأ أثناء محاولة تسجيل الدخول باستخدام حسابك الخارجي.
+                    يرجى المحاولة مرة أخرى.
+                </p>
+            </div>
+            <div class="auth-actions">
+                <a class="btn block" href="{% url 'account_login' %}">حاول مجددًا</a>
+            </div>
         </div>
     </div>
 {% endblock %}

@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 {% block title %}{% if category %}تعديل تصنيف{% else %}إضافة تصنيف{% endif %} - SEMAR{% endblock %}
 {% block content %}
-    <div class="auth-wrap" style="max-width:600px;">
+    <div class="form-narrow">
         <div class="card">
-            <h1 style="text-align:center;">{% if category %}تعديل تصنيف{% else %}إضافة تصنيف{% endif %}</h1>
+            <h1 class="form-title">{% if category %}تعديل تصنيف{% else %}إضافة تصنيف{% endif %}</h1>
 
             <form method="post" enctype="multipart/form-data">
                 {% csrf_token %}
@@ -54,17 +54,17 @@
                            value="{% if form_data %}{{ form_data.display_order }}{% elif category %}{{ category.display_order }}{% else %}0{% endif %}">
                 </div>
 
-                <div class="field" style="display:flex;align-items:center;gap:.5rem;">
-                    <input type="checkbox" id="is_active" name="is_active" style="width:auto;margin:0;"
+                <div class="checkbox-row">
+                    <input type="checkbox" id="is_active" name="is_active"
                            {% if form_data %}
                                {% if form_data.is_active %}checked{% endif %}
                            {% elif category and category.is_active %}checked
                            {% elif not category %}checked{% endif %}>
-                    <label for="is_active" style="margin:0;font-weight:600;">نشط</label>
+                    <label for="is_active">نشط</label>
                 </div>
 
-                <div style="display:flex;gap:.6rem;margin-top:1.2rem;">
-                    <button type="submit">حفظ</button>
+                <div class="form-actions">
+                    <button type="submit" class="btn">حفظ</button>
                     <a class="btn outline" href="{% url 'catalog:manage_category_list' %}">إلغاء</a>
                 </div>
             </form>

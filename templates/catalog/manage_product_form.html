@@ -2,9 +2,9 @@
 {% load qty %}
 {% block title %}{% if product %}إدارة المنتج{% else %}إضافة منتج{% endif %} - SEMAR{% endblock %}
 {% block content %}
-    <div class="auth-wrap" style="max-width:640px;">
+    <div class="form-wide">
         <div class="card">
-            <h1 style="text-align:center;">{% if product %}إدارة المنتج{% else %}إضافة منتج (مسودة){% endif %}</h1>
+            <h1 class="form-title">{% if product %}إدارة المنتج{% else %}إضافة منتج (مسودة){% endif %}</h1>
 
             <form method="post">
                 {% csrf_token %}
@@ -48,29 +48,29 @@
                            value="{% if form_data %}{{ form_data.display_order }}{% elif product %}{{ product.display_order }}{% else %}0{% endif %}">
                 </div>
 
-                <div class="field" style="display:flex;align-items:center;gap:.5rem;">
-                    <input type="checkbox" id="is_featured" name="is_featured" style="width:auto;margin:0;"
+                <div class="checkbox-row">
+                    <input type="checkbox" id="is_featured" name="is_featured"
                            {% if form_data %}
                                {% if form_data.is_featured %}checked{% endif %}
                            {% elif product and product.is_featured %}checked{% endif %}>
-                    <label for="is_featured" style="margin:0;font-weight:600;">منتج مميز</label>
+                    <label for="is_featured">منتج مميز</label>
                 </div>
 
                 {% if product %}
-                    <div class="field" style="display:flex;align-items:center;gap:.5rem;">
-                        <input type="checkbox" id="is_active" name="is_active" style="width:auto;margin:0;"
+                    <div class="checkbox-row">
+                        <input type="checkbox" id="is_active" name="is_active"
                                {% if form_data %}
                                    {% if form_data.is_active %}checked{% endif %}
                                {% elif product.is_active %}checked{% endif %}>
-                        <label for="is_active" style="margin:0;font-weight:600;">منشور</label>
+                        <label for="is_active">منشور</label>
                     </div>
-                    <p class="muted" style="margin:.2rem 0 0;font-size:.85rem;">
+                    <p class="muted">
                         لا يمكن النشر دون وجود خيار بيع متاح واحد على الأقل.
                     </p>
                 {% endif %}
 
-                <div style="display:flex;gap:.6rem;margin-top:1.2rem;">
-                    <button type="submit">حفظ</button>
+                <div class="form-actions">
+                    <button type="submit" class="btn">حفظ</button>
                     <a class="btn outline" href="{% url 'catalog:manage_product_list' %}">إلغاء</a>
                 </div>
             </form>
@@ -79,9 +79,9 @@
 
     {% if product %}
         <section class="section">
-            <div style="display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;justify-content:space-between;">
-                <h2 style="margin:0;">خيارات البيع والأوزان والأسعار</h2>
-                <div style="display:flex;gap:.5rem;flex-wrap:wrap;">
+            <div class="section-head">
+                <h2>خيارات البيع والأوزان والأسعار</h2>
+                <div class="section-actions">
                     <a class="btn sm outline"
                        href="{% url 'catalog:manage_variant_list' product.id %}">إدارة خيارات البيع</a>
                     <a class="btn sm" href="{% url 'catalog:manage_variant_create' product.id %}">إضافة خيار</a>
@@ -89,8 +89,8 @@
             </div>
 
             {% if product.variants.all %}
-                <div class="card" style="padding:0;overflow:hidden;">
-                    <table style="margin:0;box-shadow:none;border-radius:0;">
+                <div class="card table-wrap">
+                    <table class="order-table">
                         <thead>
                             <tr>
                                 <th>الخيار</th>
@@ -126,19 +126,18 @@
         </section>
 
         <section class="section">
-            <div style="display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between;">
-                <h2 style="margin:0;">صور المنتج</h2>
+            <div class="section-head">
+                <h2>صور المنتج</h2>
                 <a class="btn sm" href="{% url 'catalog:manage_image_create' product.id %}">إضافة صورة</a>
             </div>
 
             {% if product.images.all %}
                 <div class="grid products">
                     {% for image in product.images.all %}
-                        <article class="card" style="padding:.6rem;">
-                            <img src="{{ image.image.url }}" alt="{{ image.alt_text|default:product.name }}"
-                                 style="width:100%;height:auto;border-radius:8px;">
-                            <p class="muted" style="margin:.4rem 0 0;">ترتيب: {{ image.display_order }}</p>
-                            <div style="display:flex;gap:.4rem;margin-top:.5rem;">
+                        <article class="card image-card">
+                            <img src="{{ image.image.url }}" alt="{{ image.alt_text|default:product.name }}">
+                            <p class="muted">ترتيب: {{ image.display_order }}</p>
+                            <div class="image-card-actions">
                                 <a class="btn sm outline"
                                    href="{% url 'catalog:manage_image_update' image.id %}">تعديل</a>
                                 <form class="inline-form" method="post"
@@ -157,5 +156,7 @@
         </section>
     {% endif %}
 
-    <p style="margin-top:1.2rem;"><a class="btn outline" href="{% url 'catalog:manage_product_list' %}">رجوع للمنتجات</a></p>
+    <p class="order-back">
+        <a class="btn outline" href="{% url 'catalog:manage_product_list' %}">رجوع للمنتجات</a>
+    </p>
 {% endblock %}

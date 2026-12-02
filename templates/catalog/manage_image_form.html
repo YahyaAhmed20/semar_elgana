@@ -1,15 +1,14 @@
 {% extends "base.html" %}
 {% block title %}{% if image %}تعديل صورة{% else %}إضافة صورة{% endif %} - SEMAR{% endblock %}
 {% block content %}
-    <div class="auth-wrap" style="max-width:560px;">
+    <div class="form-narrow">
         <div class="card">
-            <h1 style="text-align:center;">{% if image %}تعديل صورة{% else %}إضافة صورة{% endif %}</h1>
-            <p class="muted" style="text-align:center;">المنتج: {{ product.name }}</p>
+            <h1 class="form-title">{% if image %}تعديل صورة{% else %}إضافة صورة{% endif %}</h1>
+            <p class="muted form-subtitle">المنتج: {{ product.name }}</p>
 
             {% if image and image.image %}
-                <div style="display:flex;justify-content:center;margin-bottom:1rem;">
-                    <img src="{{ image.image.url }}" alt="{{ image.alt_text|default:product.name }}"
-                         style="max-width:220px;height:auto;border-radius:10px;">
+                <div class="image-preview">
+                    <img class="image-thumb" src="{{ image.image.url }}" alt="{{ image.alt_text|default:product.name }}">
                 </div>
             {% endif %}
 
@@ -35,8 +34,8 @@
                            value="{% if form_data %}{{ form_data.display_order }}{% elif image %}{{ image.display_order }}{% else %}0{% endif %}">
                 </div>
 
-                <div style="display:flex;gap:.6rem;margin-top:1.2rem;">
-                    <button type="submit">حفظ</button>
+                <div class="form-actions">
+                    <button type="submit" class="btn">حفظ</button>
                     <a class="btn outline"
                        href="{% url 'catalog:manage_product_update' product.id %}">إلغاء</a>
                 </div>

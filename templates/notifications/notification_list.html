@@ -1,41 +1,49 @@
 {% extends "base.html" %}
 {% block title %}الإشعارات - SEMAR{% endblock %}
 {% block content %}
-    <h1>الإشعارات</h1>
-    <p><a class="btn secondary" href="{% url 'notifications:telegram_logs' %}">سجل Telegram</a></p>
+    <div class="section-head">
+        <div>
+            <h1>الإشعارات</h1>
+        </div>
+        <a class="btn outline" href="{% url 'notifications:telegram_logs' %}">سجل Telegram</a>
+    </div>
 
     {% if notifications %}
-        <table>
-            <thead>
-                <tr>
-                    <th>العنوان</th>
-                    <th>النص</th>
-                    <th>الحالة</th>
-                    <th>التاريخ</th>
-                    <th></th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for notification in notifications %}
+        <div class="card table-wrap">
+            <table class="order-table">
+                <thead>
                     <tr>
-                        <td>{{ notification.title }}</td>
-                        <td>{{ notification.body }}</td>
-                        <td>{% if notification.is_read %}مقروء{% else %}غير مقروء{% endif %}</td>
-                        <td>{{ notification.created_at }}</td>
-                        <td>
-                            {% if not notification.is_read %}
-                                <form class="inline-form" method="post"
-                                      action="{% url 'notifications:mark_read' notification.id %}">
-                                    {% csrf_token %}
-                                    <button type="submit">تعليم كمقروء</button>
-                                </form>
-                            {% endif %}
-                        </td>
+                        <th>العنوان</th>
+                        <th>النص</th>
+                        <th>الحالة</th>
+                        <th>التاريخ</th>
+                        <th></th>
                     </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    {% for notification in notifications %}
+                        <tr>
+                            <td>{{ notification.title }}</td>
+                            <td>{{ notification.body }}</td>
+                            <td>{% if notification.is_read %}مقروء{% else %}غير مقروء{% endif %}</td>
+                            <td>{{ notification.created_at }}</td>
+                            <td>
+                                {% if not notification.is_read %}
+                                    <form class="inline-form" method="post"
+                                          action="{% url 'notifications:mark_read' notification.id %}">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn sm secondary">تعليم كمقروء</button>
+                                    </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
     {% else %}
-        <p>لا توجد إشعارات.</p>
+        <div class="card empty">
+            <p>لا توجد إشعارات.</p>
+        </div>
     {% endif %}
 {% endblock %}

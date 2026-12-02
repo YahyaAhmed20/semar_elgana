@@ -1,14 +1,16 @@
 {% extends "base.html" %}
 {% block title %}المنتجات - إدارة الكتالوج{% endblock %}
 {% block content %}
-    <div style="display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between;margin-bottom:1.2rem;">
-        <h1 style="margin:0;">المنتجات</h1>
+    <div class="section-head">
+        <div>
+            <h1>المنتجات</h1>
+        </div>
         <a class="btn" href="{% url 'catalog:manage_product_create' %}">إضافة منتج</a>
     </div>
 
     {% if products %}
-        <div class="card" style="padding:0;overflow:hidden;">
-            <table style="margin:0;box-shadow:none;border-radius:0;">
+        <div class="card table-wrap">
+            <table class="order-table">
                 <thead>
                     <tr>
                         <th>الاسم</th>
@@ -47,5 +49,7 @@
         </div>
     {% endif %}
 
-    <p style="margin-top:1.2rem;"><a class="btn outline" href="{% url 'catalog:manage_dashboard' %}">رجوع</a></p>
+    <p class="order-back">
+        <a class="btn outline" href="{% url 'catalog:manage_dashboard' %}">رجوع</a>
+    </p>
 {% endblock %}

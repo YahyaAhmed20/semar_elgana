@@ -1,29 +1,43 @@
 {% extends "base.html" %}
 {% block title %}طلب مرتجع جديد - SEMAR{% endblock %}
 {% block content %}
-    <h1>طلب مرتجع جديد</h1>
+    <div class="form-narrow">
+        <div class="card">
+            <h1 class="form-title">طلب مرتجع جديد</h1>
 
-    <form method="post">
-        {% csrf_token %}
+            <form method="post">
+                {% csrf_token %}
 
-        <label for="order_id">رقم الطلب</label>
-        <input type="number" id="order_id" name="order_id" min="1" required>
+                <div class="field">
+                    <label for="order_id">رقم الطلب</label>
+                    <input type="number" id="order_id" name="order_id" min="1" required>
+                </div>
 
-        <label for="order_item_id">رقم عنصر الطلب</label>
-        <input type="number" id="order_item_id" name="order_item_id" min="1" required>
+                <div class="field">
+                    <label for="order_item_id">رقم عنصر الطلب</label>
+                    <input type="number" id="order_item_id" name="order_item_id" min="1" required>
+                </div>
 
-        <label for="quantity">الكمية المرتجعة</label>
-        <input type="number" id="quantity" name="quantity" step="0.001" min="0.001" required>
+                <div class="field">
+                    <label for="quantity">الكمية المرتجعة</label>
+                    <input type="number" id="quantity" name="quantity" step="0.001" min="0.001" required>
+                </div>
 
-        <label for="general_reason">السبب العام</label>
-        <input type="text" id="general_reason" name="general_reason" maxlength="255">
+                <div class="field">
+                    <label for="general_reason">السبب العام</label>
+                    <input type="text" id="general_reason" name="general_reason" maxlength="255">
+                </div>
 
-        <label for="description">الوصف</label>
-        <textarea id="description" name="description"></textarea>
+                <div class="field">
+                    <label for="description">الوصف</label>
+                    <textarea id="description" name="description"></textarea>
+                </div>
 
-        <p style="margin-top:1rem;">
-            <button type="submit">إرسال الطلب</button>
-            <a class="btn secondary" href="{% url 'returns:list' %}">إلغاء</a>
-        </p>
-    </form>
+                <div class="form-actions">
+                    <button type="submit">إرسال الطلب</button>
+                    <a class="btn secondary" href="{% url 'returns:list' %}">إلغاء</a>
+                </div>
+            </form>
+        </div>
+    </div>
 {% endblock %}

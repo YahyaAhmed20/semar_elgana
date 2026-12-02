@@ -3020,3 +3020,39 @@ Command:
 - **EXECUTED:** `get_template` للقوالب الثلاثة → TEMPLATES_OK؛ `manage.py check` → no issues؛ مالك (RequestFactory، بلا كتابة) → `/inventory/` 200 وعدد رابط «المخزون» = 1؛ عميل → عدد الرابط = 0 و`/inventory/` 403؛ إعادة تشغيل `runserver`.
 - **PASSED:** صفحات المخزون بالهوية الجديدة؛ الرابط للمالك فقط؛ الصلاحيات (مالك/موظف) والتحقق من الكميات دون تغيير؛ لا خصم تلقائي للمخزون؛ لا Models/Migrations/بيانات.
 - **NOT VERIFIED:** اختبار متصفح بصري؛ PostgreSQL؛ Full project suite.
+
+
+---
+
+# Consolidated Status — 2 December 2026 (Telegram Production + Arabic Slug Fix)
+
+> هذا القسم مرجع الحالة الأحدث. يميّز بوضوح بين: (أ) ما تحقّق محليًا في هذه الجلسة، (ب) ما أبلغ عنه صاحب المشروع ونُفّذ على الإنتاج، (ج) ما لم يُتحقق بعد. لا يُفترض أن Railway Dashboard مطابق للملفات.
+
+## A. Verified locally in this session (مُتحقق من الكود/الأوامر)
+- **Git:** المستودع على فرع `main`. آخر Commit = `2ca3136` ("add")، ويحتوي تعديل `catalog/urls.py` (تحويل `category_products` من `<slug:...>` إلى `<str:...>`). `git status` نظيف (لا تعديلات غير محفوظة).
+- **Commit سابق:** `09043f4` (Telegram webhook + فصل `TELEGRAM_OWNER_USER_ID` + `--loop` للـretry worker) موجود على `origin/main`.
+- **Arabic slug fix (محلي):** `catalog/urls.py:21` يستخدم الآن `<str:category_slug>`؛ `manage.py check` نجح؛ `reverse('catalog:category_products', kwargs={'category_slug':'خضراوات'})` نجح؛ `resolve('/categories/خضراوات/')` → `url_name=category_products` و`category_slug='خضراوات'` (KWARG_OK=True).
+- **Retry worker loop (محلي):** `process_telegram_retries` يدعم `--loop`/`--sleep`؛ 6 اختبارات أوامر + مجموعة notifications 64/64 نجحت (SQLite معزول).
+- **Polling المحلي:** `run_telegram_callbacks.bat` كان Maddafًا محليًا؛ تم إيقافه وتعطيل مهمة Task Scheduler `SEMAR Telegram Callbacks` (Disabled). مهمة `SEMAR Telegram Retries` بقيت Ready (لم تُمس).
+
+## B. Reported by owner / verified on production (مُبلّغ من المالك على الإنتاج)
+- **Telegram Webhook:** مُفعّل بنجاح على Telegram (الرابط على `semarelgana.up.railway.app/notifications/webhook/...`).
+- **Railway Web Service:** Active.
+- **Telegram Retry Worker:** Active ويعمل بنظام loop.
+- **Polling المحلي:** تم إيقافه وتعطيل Scheduled Task الخاص به.
+- **اختبار طلب COD حقيقي:** نجح؛ إشعار الطلب وأزرار قبول/رفض ظهرت على Telegram؛ قبول الطلب حدّث الحالة إلى OUT_FOR_DELIVERY؛ تسليم الطلب حدّث الحالة إلى DELIVERED؛ التقارير المالية والعمولة تم التحقق منها فعليًا.
+- **Financial Verification (مُبلّغ):** قيمة الطلب 20 جنيه؛ تكلفة البضاعة 15 جنيه؛ الربح التقديري 5 جنيه؛ عمولة المطور 1 جنيه مستحقة؛ المدفوع صفر؛ المتبقي 1 جنيه.
+- **Arabic category (مُبلّغ):** صفحة التصنيف العربية فتحت على الإنتاج، لكن المنتج لم يظهر لأنه كان في حالة Draft.
+
+## C. Test status classification (تصنيف حالة الاختبارات)
+- **Tested successfully (محليًا):** webhook view (10/10)، هوية المالك (7/7)، retry command (6/6)، notifications كامل (64/64)، `manage.py check`، reverse/resolve لـArabic slug.
+- **Verified on production (مُبلّغ من المالك):** Webhook تفعيل، Worker loop، طلب COD كامل (إنشاء→قبول→تسليم)، التقارير/العمولة، فتح صفحة التصنيف العربية.
+- **Implemented but not production-tested:** إصلاح `catalog/urls.py` (committed `2ca3136`؛ **حالة نشره على Railway NOT VERIFIED** — لا يُفترض أنه نُشر).
+- **Pending / Not verified:** اختبار رفض الطلب (لم يُنفَّذ)، PostgreSQL concurrency، Full project suite، متصفح فعلي، حالة Railway الفعلية.
+
+## D. Deployment status of the URL fix (دون افتراض)
+- الكود ملتزم محليًا (`2ca3136`) وموجود على `origin/main` (بحسب Git). **لم يُتحقق** من أن Railway أعاد النشر والتقط `2ca3136`. يلزم تأكيد Deployment状态 على Railway قبل اعتبار الإصلاح منشورًا.
+
+## E. Constraints honored (مُلتزمة)
+- لا تعديل `settings.py`؛ لا migrations؛ لا تغيير بيانات الإنتاج؛ لا طلبات إضافية؛ لا تغيير Railway/Telegram؛ لا Secrets مطبوعة؛ لا commit/push/deploy في هذه الخطوة.
+- **NOT VERIFIED:** أي ادعاء إنتاجي غير مُبلّغ من المالك يبقى غير مُتحقق حتى فحصه.
