@@ -18,7 +18,7 @@ urlpatterns = [
         name="product_detail",
     ),
     path(
-        "categories/<slug:category_slug>/",
+        "categories/<str:category_slug>/",
         views.product_list,
         name="category_products",
     ),
