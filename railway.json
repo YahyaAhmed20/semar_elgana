@@ -1,7 +1,7 @@
 {
   "build": {
     "builder": "NIXPACKS",
-    "buildCommand": "python manage.py collectstatic --noinput"
+    "buildCommand": "python manage.py collectstatic --noinput --upload-unhashed-files"
   },
   "deploy": {
     "startCommand": "gunicorn project.wsgi:application --bind 0.0.0.0:$PORT"
