@@ -1,6 +1,8 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.core.paginator import Paginator
+from django.db.models import F, Q
 from django.http import Http404
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
@@ -117,10 +119,52 @@ def manage_dashboard(request):
 def manage_category_list(request):
     _require_owner(request.user)
 
+    q = request.GET.get("q", "").strip()
+    parent = request.GET.get("parent", "").strip()
+    active = request.GET.get("active", "").strip()
+    sort = request.GET.get("sort", "").strip()
+
+    categories = get_all_categories_for_management()
+
+    if q:
+        categories = categories.filter(name__icontains=q)
+
+    if parent == "root":
+        categories = categories.filter(parent__isnull=True)
+    elif parent == "child":
+        categories = categories.filter(parent__isnull=False)
+    elif parent.isdigit():
+        categories = categories.filter(parent_id=int(parent))
+
+    if active in ("active", "inactive"):
+        categories = categories.filter(is_active=(active == "active"))
+
+    if sort == "name":
+        categories = categories.order_by("name")
+    elif sort == "newest":
+        categories = categories.order_by("-created_at")
+
+    paginator = Paginator(categories, 20)
+    page_obj = paginator.get_page(request.GET.get("page"))
+
+    query_params = request.GET.copy()
+    query_params.pop("page", None)
+
     return render(
         request,
         "catalog/manage_category_list.html",
-        {"categories": get_all_categories_for_management()},
+        {
+            "categories": page_obj.object_list,
+            "page_obj": page_obj,
+            "paginator": paginator,
+            "query_params": query_params,
+            "filters": {
+                "q": q,
+                "parent": parent,
+                "active": active,
+                "sort": sort,
+            },
+        },
     )
 
 
@@ -243,10 +287,70 @@ def manage_category_delete(request, category_id):
 def manage_product_list(request):
     _require_owner(request.user)
 
+    q = request.GET.get("q", "").strip()
+    category_id = request.GET.get("category", "").strip()
+    status = request.GET.get("status", "").strip()
+    stock = request.GET.get("stock", "").strip()
+    sort = request.GET.get("sort", "").strip()
+
+    products = get_all_products_for_management()
+
+    if q:
+        products = products.filter(
+            Q(name__icontains=q) | Q(slug__icontains=q)
+        )
+
+    if category_id.isdigit():
+        products = products.filter(category_id=int(category_id))
+
+    if status in ("active", "draft"):
+        products = products.filter(is_active=(status == "active"))
+
+    if stock in ("available", "out", "unregistered"):
+        registered = Q(variants__inventory__isnull=False)
+        available = Q(
+            variants__inventory__quantity__gt=F(
+                "variants__inventory__reserved_quantity"
+            )
+        )
+
+        if stock == "available":
+            products = products.filter(registered, available)
+        elif stock == "out":
+            products = products.filter(registered).exclude(available)
+        else:
+            products = products.filter(~registered)
+
+    if sort == "name":
+        products = products.order_by("name")
+    elif sort == "newest":
+        products = products.order_by("-created_at")
+
+    products = products.distinct()
+
+    paginator = Paginator(products, 20)
+    page_obj = paginator.get_page(request.GET.get("page"))
+
+    query_params = request.GET.copy()
+    query_params.pop("page", None)
+
     return render(
         request,
         "catalog/manage_product_list.html",
-        {"products": get_all_products_for_management()},
+        {
+            "products": page_obj.object_list,
+            "page_obj": page_obj,
+            "paginator": paginator,
+            "query_params": query_params,
+            "categories": get_all_categories_for_management(),
+            "filters": {
+                "q": q,
+                "category": category_id,
+                "status": status,
+                "stock": stock,
+                "sort": sort,
+            },
+        },
     )
 
 

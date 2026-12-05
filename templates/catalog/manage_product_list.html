@@ -8,7 +8,54 @@
         <a class="btn" href="{% url 'catalog:manage_product_create' %}">إضافة منتج</a>
     </div>
 
+    <form method="get" class="card filters">
+        <div class="field">
+            <label for="q">بحث</label>
+            <input type="text" id="q" name="q" value="{{ filters.q }}" placeholder="اسم المنتج">
+        </div>
+        <div class="field">
+            <label for="category">التصنيف</label>
+            <select id="category" name="category">
+                <option value="">كل التصنيفات</option>
+                {% for cat in categories %}
+                    <option value="{{ cat.id }}"
+                        {% if filters.category == cat.id|stringformat:"s" %}selected{% endif %}>{{ cat.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="field">
+            <label for="status">الحالة</label>
+            <select id="status" name="status">
+                <option value="">الكل</option>
+                <option value="active" {% if filters.status == "active" %}selected{% endif %}>منشور</option>
+                <option value="draft" {% if filters.status == "draft" %}selected{% endif %}>مسودة</option>
+            </select>
+        </div>
+        <div class="field">
+            <label for="stock">المخزون</label>
+            <select id="stock" name="stock">
+                <option value="">الكل</option>
+                <option value="available" {% if filters.stock == "available" %}selected{% endif %}>متاح</option>
+                <option value="out" {% if filters.stock == "out" %}selected{% endif %}>نفد</option>
+                <option value="unregistered" {% if filters.stock == "unregistered" %}selected{% endif %}>غير مسجل</option>
+            </select>
+        </div>
+        <div class="field">
+            <label for="sort">الترتيب</label>
+            <select id="sort" name="sort">
+                <option value="">الافتراضي</option>
+                <option value="name" {% if filters.sort == "name" %}selected{% endif %}>الاسم</option>
+                <option value="newest" {% if filters.sort == "newest" %}selected{% endif %}>الأحدث</option>
+            </select>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn">تطبيق</button>
+            <a class="btn outline" href="{% url 'catalog:manage_product_list' %}">مسح الفلاتر</a>
+        </div>
+    </form>
+
     {% if products %}
+        <p class="muted">عدد النتائج: {{ paginator.count }}</p>
         <div class="card table-wrap">
             <table class="order-table">
                 <thead>
@@ -43,11 +90,28 @@
                 </tbody>
             </table>
         </div>
+
+        {% if page_obj.has_other_pages %}
+            <nav class="pagination">
+                {% if page_obj.has_previous %}
+                    <a class="btn sm outline"
+                       href="?page={{ page_obj.previous_page_number }}{% for key, value in query_params.items %}&{{ key }}={{ value|urlencode }}{% endfor %}">السابق</a>
+                {% endif %}
+                <span class="muted">صفحة {{ page_obj.number }} من {{ paginator.num_pages }}</span>
+                {% if page_obj.has_next %}
+                    <a class="btn sm outline"
+                       href="?page={{ page_obj.next_page_number }}{% for key, value in query_params.items %}&{{ key }}={{ value|urlencode }}{% endfor %}">التالي</a>
+                {% endif %}
+            </nav>
+        {% endif %}
     {% else %}
         <div class="card empty">
-            <h2>لا توجد منتجات</h2>
-            <p>أضف منتجًا كمسودة ثم أضف خيار بيع متاحًا.</p>
-            <p><a class="btn" href="{% url 'catalog:manage_product_create' %}">إضافة منتج</a></p>
+            <h2>لا توجد نتائج</h2>
+            <p>جرّب تعديل البحث أو الفلاتر، أو أضف منتجًا جديدًا.</p>
+            <p>
+                <a class="btn outline" href="{% url 'catalog:manage_product_list' %}">مسح الفلاتر</a>
+                <a class="btn" href="{% url 'catalog:manage_product_create' %}">إضافة منتج</a>
+            </p>
         </div>
     {% endif %}
 

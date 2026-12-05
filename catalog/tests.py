@@ -3,9 +3,10 @@ from decimal import Decimal
 
 from django.core.exceptions import ValidationError
 from django.test import TestCase, override_settings
+from django.urls import reverse
 
 from accounts.models import User, UserRole
-from catalog.models import Category, Product
+from catalog.models import Category, Product, ProductVariant
 from catalog.services import (
     create_product_with_details,
     update_product_with_details,
@@ -147,7 +148,6 @@ class ProductUnifiedFormTests(TestCase):
 
         product.refresh_from_db()
         self.assertFalse(product.is_active)
-
     def test_update_existing_variant_inline(self):
         product = create_product_with_details(
             user=self.owner,
@@ -426,3 +426,226 @@ class ProductUnifiedFormTests(TestCase):
         self.assertFalse(
             Product.objects.filter(name="بصل").exists()
         )
+
+
+
+@override_settings(
+    STORAGES={
+        "default": {
+            "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage"
+        },
+        "staticfiles": {
+            "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"
+        },
+    }
+)
+class ManagementFilterTests(TestCase):
+    def setUp(self):
+        from inventory.models import Inventory
+
+        self.owner = User.objects.create_user(
+            email="filter-owner@example.com",
+            password="TestPass123!",
+            role=UserRole.STORE_OWNER,
+        )
+        self.customer = User.objects.create_user(
+            email="filter-customer@example.com",
+            password="TestPass123!",
+            role=UserRole.CUSTOMER,
+        )
+        self.cat_a = Category.objects.create(
+            name="خضار", slug="veg-filter", is_active=True
+        )
+        self.cat_b = Category.objects.create(
+            name="فواكه", slug="fruit-filter", is_active=False
+        )
+        self.child = Category.objects.create(
+            name="فرعي",
+            slug="child-filter",
+            parent=self.cat_a,
+            is_active=True,
+        )
+
+        self.p_available = Product.objects.create(
+            name="خيار", slug="cucumber-filter", category=self.cat_a, is_active=True
+        )
+        self.v_available = ProductVariant.objects.create(
+            product=self.p_available,
+            option_name="كيلو",
+            quantity_value=Decimal("1.000"),
+            unit="kg",
+            sale_price=Decimal("10.00"),
+            is_available=True,
+        )
+        Inventory.objects.create(
+            variant=self.v_available, quantity=Decimal("5.000")
+        )
+
+        self.p_draft = Product.objects.create(
+            name="بطيخ", slug="melon-filter", category=self.cat_b, is_active=False
+        )
+        ProductVariant.objects.create(
+            product=self.p_draft,
+            option_name="حبة",
+            quantity_value=Decimal("1.000"),
+            unit="حبة",
+            sale_price=Decimal("20.00"),
+            is_available=True,
+        )
+
+        self.p_out = Product.objects.create(
+            name="ليمون", slug="lemon-filter", category=self.cat_a, is_active=True
+        )
+        v_out = ProductVariant.objects.create(
+            product=self.p_out,
+            option_name="كيلو",
+            quantity_value=Decimal("1.000"),
+            unit="kg",
+            sale_price=Decimal("8.00"),
+            is_available=True,
+        )
+        Inventory.objects.create(variant=v_out, quantity=Decimal("0.000"))
+
+    def _client(self):
+        from django.test import Client
+
+        client = Client()
+        client.force_login(self.owner)
+        return client
+
+    def _names(self, response):
+        return set(response.context["products"].values_list("name", flat=True))
+
+    def test_requires_owner(self):
+        from django.test import Client
+
+        client = Client()
+        client.force_login(self.customer)
+        response = client.get(reverse("catalog:manage_product_list"))
+        self.assertEqual(response.status_code, 403)
+
+    def test_search_by_name(self):
+        response = self._client().get(
+            reverse("catalog:manage_product_list"), {"q": "خيار"}
+        )
+        self.assertEqual(self._names(response), {"خيار"})
+
+    def test_filter_by_category(self):
+        response = self._client().get(
+            reverse("catalog:manage_product_list"), {"category": self.cat_a.id}
+        )
+        self.assertEqual(self._names(response), {"خيار", "ليمون"})
+
+    def test_filter_by_status(self):
+        response = self._client().get(
+            reverse("catalog:manage_product_list"), {"status": "draft"}
+        )
+        self.assertEqual(self._names(response), {"بطيخ"})
+
+    def test_filter_stock_available(self):
+        response = self._client().get(
+            reverse("catalog:manage_product_list"), {"stock": "available"}
+        )
+        self.assertEqual(self._names(response), {"خيار"})
+
+    def test_filter_stock_out(self):
+        response = self._client().get(
+            reverse("catalog:manage_product_list"), {"stock": "out"}
+        )
+        self.assertEqual(self._names(response), {"ليمون"})
+
+    def test_filter_stock_unregistered(self):
+        response = self._client().get(
+            reverse("catalog:manage_product_list"), {"stock": "unregistered"}
+        )
+        self.assertEqual(self._names(response), {"بطيخ"})
+
+    def test_combined_filters(self):
+        response = self._client().get(
+            reverse("catalog:manage_product_list"),
+            {"category": self.cat_a.id, "status": "active", "stock": "available"},
+        )
+        self.assertEqual(self._names(response), {"خيار"})
+
+    def test_clear_filters_returns_all(self):
+        response = self._client().get(reverse("catalog:manage_product_list"))
+        self.assertEqual(len(self._names(response)), 3)
+
+    def test_sort_by_name(self):
+        response = self._client().get(
+            reverse("catalog:manage_product_list"), {"sort": "name"}
+        )
+        names = list(response.context["products"].values_list("name", flat=True))
+        self.assertEqual(names, sorted(names))
+
+    def test_pagination(self):
+        for i in range(21):
+            Product.objects.create(
+                name=f"منتج {i}",
+                slug=f"product-page-{i}",
+                category=self.cat_a,
+                is_active=True,
+            )
+        client = self._client()
+        page1 = client.get(reverse("catalog:manage_product_list"))
+        self.assertEqual(len(page1.context["products"]), 20)
+        page2 = client.get(
+            reverse("catalog:manage_product_list"), {"page": 2}
+        )
+        self.assertEqual(len(page2.context["products"]), 4)
+
+    def test_pagination_preserves_filters(self):
+        for i in range(21):
+            Product.objects.create(
+                name=f"منتج {i}",
+                slug=f"pf-{i}",
+                category=self.cat_a,
+                is_active=True,
+            )
+        client = self._client()
+
+        page1 = client.get(
+            reverse("catalog:manage_product_list"),
+            {"category": self.cat_a.id, "status": "active"},
+        )
+        self.assertEqual(len(page1.context["products"]), 20)
+
+        html = page1.content.decode()
+        match = re.search(r'<a[^>]*href="([^"]*)"[^>]*>التالي</a>', html)
+        self.assertIsNotNone(match, "next link not found in page 1")
+        next_href = match.group(1)
+        self.assertIn("page=2", next_href)
+        self.assertIn("category=%d" % self.cat_a.id, next_href)
+        self.assertIn("status=active", next_href)
+
+        # Follow the exact extracted link (as a user clicking "التالي").
+        next_url = reverse("catalog:manage_product_list") + next_href
+        page2 = client.get(next_url)
+        self.assertEqual(page2.status_code, 200)
+        page2_items = page2.context["products"]
+        self.assertEqual(len(page2_items), 3)
+        self.assertTrue(
+            all(p.category_id == self.cat_a.id for p in page2_items)
+        )
+        self.assertTrue(all(p.is_active for p in page2_items))
+
+    def test_category_search(self):
+        response = self._client().get(
+            reverse("catalog:manage_category_list"), {"q": "خضار"}
+        )
+        names = set(response.context["categories"].values_list("name", flat=True))
+        self.assertEqual(names, {"خضار"})
+
+    def test_category_filter_parent(self):
+        response = self._client().get(
+            reverse("catalog:manage_category_list"), {"parent": "child"}
+        )
+        names = set(response.context["categories"].values_list("name", flat=True))
+        self.assertEqual(names, {"فرعي"})
+
+    def test_category_filter_active(self):
+        response = self._client().get(
+            reverse("catalog:manage_category_list"), {"active": "inactive"}
+        )
+        names = set(response.context["categories"].values_list("name", flat=True))
+        self.assertEqual(names, {"فواكه"})

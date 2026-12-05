@@ -8,7 +8,43 @@
         <a class="btn" href="{% url 'catalog:manage_category_create' %}">إضافة تصنيف</a>
     </div>
 
+    <form method="get" class="card filters">
+        <div class="field">
+            <label for="q">بحث</label>
+            <input type="text" id="q" name="q" value="{{ filters.q }}" placeholder="اسم التصنيف">
+        </div>
+        <div class="field">
+            <label for="parent">النوع</label>
+            <select id="parent" name="parent">
+                <option value="">الكل</option>
+                <option value="root" {% if filters.parent == "root" %}selected{% endif %}>تصنيف رئيسي</option>
+                <option value="child" {% if filters.parent == "child" %}selected{% endif %}>تصنيف فرعي</option>
+            </select>
+        </div>
+        <div class="field">
+            <label for="active">الحالة</label>
+            <select id="active" name="active">
+                <option value="">الكل</option>
+                <option value="active" {% if filters.active == "active" %}selected{% endif %}>نشط</option>
+                <option value="inactive" {% if filters.active == "inactive" %}selected{% endif %}>غير نشط</option>
+            </select>
+        </div>
+        <div class="field">
+            <label for="sort">الترتيب</label>
+            <select id="sort" name="sort">
+                <option value="">الافتراضي</option>
+                <option value="name" {% if filters.sort == "name" %}selected{% endif %}>أبجديًا</option>
+                <option value="newest" {% if filters.sort == "newest" %}selected{% endif %}>الأحدث</option>
+            </select>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn">تطبيق</button>
+            <a class="btn outline" href="{% url 'catalog:manage_category_list' %}">مسح الفلاتر</a>
+        </div>
+    </form>
+
     {% if categories %}
+        <p class="muted">عدد النتائج: {{ paginator.count }}</p>
         <div class="card table-wrap">
             <table class="order-table">
                 <thead>
@@ -38,11 +74,28 @@
                 </tbody>
             </table>
         </div>
+
+        {% if page_obj.has_other_pages %}
+            <nav class="pagination">
+                {% if page_obj.has_previous %}
+                    <a class="btn sm outline"
+                       href="?page={{ page_obj.previous_page_number }}{% for key, value in query_params.items %}&{{ key }}={{ value|urlencode }}{% endfor %}">السابق</a>
+                {% endif %}
+                <span class="muted">صفحة {{ page_obj.number }} من {{ paginator.num_pages }}</span>
+                {% if page_obj.has_next %}
+                    <a class="btn sm outline"
+                       href="?page={{ page_obj.next_page_number }}{% for key, value in query_params.items %}&{{ key }}={{ value|urlencode }}{% endfor %}">التالي</a>
+                {% endif %}
+            </nav>
+        {% endif %}
     {% else %}
         <div class="card empty">
-            <h2>لا توجد تصنيفات</h2>
-            <p>أضف تصنيفًا لتنظيم المنتجات.</p>
-            <p><a class="btn" href="{% url 'catalog:manage_category_create' %}">إضافة تصنيف</a></p>
+            <h2>لا توجد نتائج</h2>
+            <p>جرّب تعديل البحث أو الفلاتر، أو أضف تصنيفًا جديدًا.</p>
+            <p>
+                <a class="btn outline" href="{% url 'catalog:manage_category_list' %}">مسح الفلاتر</a>
+                <a class="btn" href="{% url 'catalog:manage_category_create' %}">إضافة تصنيف</a>
+            </p>
         </div>
     {% endif %}
 
