@@ -40,6 +40,11 @@ urlpatterns = [
         name="manage_category_update",
     ),
     path(
+        "manage/categories/<int:category_id>/delete/",
+        management_views.manage_category_delete,
+        name="manage_category_delete",
+    ),
+    path(
         "manage/products/",
         management_views.manage_product_list,
         name="manage_product_list",
@@ -53,6 +58,11 @@ urlpatterns = [
         "manage/products/<int:product_id>/edit/",
         management_views.manage_product_update,
         name="manage_product_update",
+    ),
+    path(
+        "manage/products/<int:product_id>/delete/",
+        management_views.manage_product_delete,
+        name="manage_product_delete",
     ),
     path(
         "manage/products/<int:product_id>/variants/",

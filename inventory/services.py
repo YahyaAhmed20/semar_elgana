@@ -99,6 +99,7 @@ def change_stock(
     )
 
     before = inventory.quantity
+    reserved_before = inventory.reserved_quantity
 
     if movement_type == StockMovement.MovementType.ADDITION:
         after = before + quantity
@@ -111,8 +112,20 @@ def change_stock(
                 "Insufficient stock for this removal."
             )
 
+        if after < reserved_before:
+            raise ValidationError(
+                "Cannot remove reserved stock. "
+                "Release the reservation first."
+            )
+
     else:
         after = quantity
+
+        if after < reserved_before:
+            raise ValidationError(
+                "Adjustment would make actual stock less than "
+                "the reserved quantity."
+            )
 
     if after > MAX_STOCK_QUANTITY:
         raise ValidationError("Resulting stock quantity is too large.")
@@ -125,6 +138,8 @@ def change_stock(
         movement_type=movement_type,
         quantity_before=before,
         quantity_after=after,
+        reserved_before=reserved_before,
+        reserved_after=reserved_before,
         reason=reason,
         reference=reference,
         created_by=user,
@@ -206,3 +221,223 @@ def update_low_stock_threshold(*, variant_id, threshold, user):
     inventory.save(update_fields=["low_stock_threshold", "updated_at"])
 
     return inventory
+
+
+def _normalize_quantities(variant_quantities):
+    """
+    Validate and aggregate (variant_id, quantity) pairs by variant id.
+
+    Duplicate variant ids are summed so validation and reservation operate on
+    the total requested quantity per variant (prevents partial/over-reservation
+    and IntegrityError from duplicate rows).
+    """
+
+    totals = {}
+
+    for variant_id, quantity in variant_quantities:
+        if (
+            not isinstance(variant_id, int)
+            or isinstance(variant_id, bool)
+            or variant_id <= 0
+        ):
+            raise ValidationError("Invalid variant for stock reservation.")
+
+        normalized_quantity = _validate_quantity(quantity)
+
+        totals[variant_id] = (
+            totals.get(variant_id, Decimal("0.000"))
+            + normalized_quantity
+        )
+
+    return sorted(totals.items())
+
+
+def _lock_inventories(variant_ids):
+    """Lock and return inventory rows keyed by variant id (ordered)."""
+
+    return {
+        inventory.variant_id: inventory
+        for inventory in (
+            Inventory.objects
+            .select_for_update()
+            .filter(variant_id__in=variant_ids)
+            .order_by("variant_id")
+        )
+    }
+
+
+@transaction.atomic
+def reserve_stock(*, variant_quantities, user, reference=""):
+    """
+    Reserve stock for an order without changing the actual quantity.
+
+    Available = quantity - reserved_quantity. Raises ValidationError if any
+    requested quantity exceeds the available amount. All reservations are
+    applied atomically; a failure leaves no partial reservation.
+    """
+
+    normalized = _normalize_quantities(variant_quantities)
+
+    if not normalized:
+        return []
+
+    inventory_map = _lock_inventories([vid for vid, _ in normalized])
+
+    for variant_id, quantity in normalized:
+        inventory = inventory_map.get(variant_id)
+
+        # A product variant without an inventory record is not sellable.
+        if inventory is None:
+            raise ValidationError(
+                "Product variant has no inventory record and "
+                "cannot be sold."
+            )
+
+        available = inventory.quantity - inventory.reserved_quantity
+
+        if quantity > available:
+            raise ValidationError(
+                "Insufficient available stock to reserve the "
+                "requested quantity."
+            )
+
+    reserved = []
+
+    for variant_id, quantity in normalized:
+        inventory = inventory_map[variant_id]
+
+        reserved_before = inventory.reserved_quantity
+
+        inventory.reserved_quantity = reserved_before + quantity
+        inventory.save(
+            update_fields=["reserved_quantity", "updated_at"]
+        )
+
+        StockMovement.objects.create(
+            variant_id=variant_id,
+            movement_type=StockMovement.MovementType.RESERVATION,
+            quantity_before=inventory.quantity,
+            quantity_after=inventory.quantity,
+            reserved_before=reserved_before,
+            reserved_after=inventory.reserved_quantity,
+            reason="Stock reservation for order",
+            reference=reference,
+            created_by=user,
+        )
+
+        reserved.append((variant_id, quantity))
+
+    return reserved
+
+
+@transaction.atomic
+def deduct_stock(*, variant_quantities, user, reference=""):
+    """
+    Deduct reserved stock from the actual quantity (on DELIVERED).
+
+    For each variant the reserved quantity is reduced by the same amount and
+    the actual quantity is decreased. Requires an existing reservation equal
+    to or greater than the deducted quantity, which makes repeated calls fail
+    safely instead of double-deducting.
+    """
+
+    normalized = _normalize_quantities(variant_quantities)
+
+    if not normalized:
+        return []
+
+    inventory_map = _lock_inventories([vid for vid, _ in normalized])
+
+    for variant_id, quantity in normalized:
+        inventory = inventory_map.get(variant_id)
+
+        if inventory is None:
+            raise ValidationError(
+                "Reservation not found for stock deduction."
+            )
+
+        if inventory.reserved_quantity < quantity:
+            raise ValidationError(
+                "Reservation not found for stock deduction."
+            )
+
+    for variant_id, quantity in normalized:
+        inventory = inventory_map[variant_id]
+        actual_before = inventory.quantity
+        reserved_before = inventory.reserved_quantity
+
+        inventory.quantity = actual_before - quantity
+        inventory.reserved_quantity = reserved_before - quantity
+        inventory.save(
+            update_fields=[
+                "quantity",
+                "reserved_quantity",
+                "updated_at",
+            ]
+        )
+
+        StockMovement.objects.create(
+            variant_id=variant_id,
+            movement_type=StockMovement.MovementType.DEDUCTION,
+            quantity_before=actual_before,
+            quantity_after=inventory.quantity,
+            reserved_before=reserved_before,
+            reserved_after=inventory.reserved_quantity,
+            reason="Stock deduction on delivery",
+            reference=reference,
+            created_by=user,
+        )
+
+    return normalized
+
+
+@transaction.atomic
+def release_stock(*, variant_quantities, user, reference=""):
+    """
+    Release a reservation without touching the actual quantity (on
+    CANCELLED/REJECTED). Requires an existing reservation equal to or greater
+    than the released quantity, so repeated calls fail safely.
+    """
+
+    normalized = _normalize_quantities(variant_quantities)
+
+    if not normalized:
+        return []
+
+    inventory_map = _lock_inventories([vid for vid, _ in normalized])
+
+    for variant_id, quantity in normalized:
+        inventory = inventory_map.get(variant_id)
+
+        if inventory is None:
+            raise ValidationError(
+                "Reservation not found for stock release."
+            )
+
+        if inventory.reserved_quantity < quantity:
+            raise ValidationError(
+                "Reservation not found for stock release."
+            )
+
+    for variant_id, quantity in normalized:
+        inventory = inventory_map[variant_id]
+        reserved_before = inventory.reserved_quantity
+
+        inventory.reserved_quantity = reserved_before - quantity
+        inventory.save(
+            update_fields=["reserved_quantity", "updated_at"]
+        )
+
+        StockMovement.objects.create(
+            variant_id=variant_id,
+            movement_type=StockMovement.MovementType.RELEASE,
+            quantity_before=inventory.quantity,
+            quantity_after=inventory.quantity,
+            reserved_before=reserved_before,
+            reserved_after=inventory.reserved_quantity,
+            reason="Reservation release on order cancellation",
+            reference=reference,
+            created_by=user,
+        )
+
+    return normalized

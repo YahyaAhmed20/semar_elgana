@@ -83,6 +83,11 @@ class CheckoutTransactionTests(TransactionTestCase):
             is_available=True,
         )
 
+        Inventory.objects.create(
+            variant=self.variant,
+            quantity=Decimal("1000.000"),
+        )
+
         self.cart = Cart.objects.create(
             user=self.customer,
             status=Cart.Status.ACTIVE,
@@ -257,11 +262,10 @@ class CheckoutTransactionTests(TransactionTestCase):
         
         
     def test_checkout_saves_sufficient_stock_snapshot_without_warning(self):
-        inventory = Inventory.objects.create(
-            variant=self.variant,
-            quantity=Decimal("5.000"),
-            low_stock_threshold=Decimal("1.000"),
-        )
+        inventory = Inventory.objects.get(variant=self.variant)
+        inventory.quantity = Decimal("5.000")
+        inventory.low_stock_threshold = Decimal("1.000")
+        inventory.save(update_fields=["quantity", "low_stock_threshold"])
 
         order = checkout(
             user=self.customer,
@@ -279,44 +283,43 @@ class CheckoutTransactionTests(TransactionTestCase):
         inventory.refresh_from_db()
         self.assertEqual(inventory.quantity, Decimal("5.000"))
 
-    def test_checkout_allows_insufficient_stock_and_saves_warning(self):
-        inventory = Inventory.objects.create(
-            variant=self.variant,
-            quantity=Decimal("0.500"),
-            low_stock_threshold=Decimal("1.000"),
-        )
+    def test_checkout_rejects_insufficient_stock(self):
+        inventory = Inventory.objects.get(variant=self.variant)
+        inventory.quantity = Decimal("0.500")
+        inventory.low_stock_threshold = Decimal("1.000")
+        inventory.save(update_fields=["quantity", "low_stock_threshold"])
 
         self.cart_item.quantity = Decimal("0.750")
         self.cart_item.save(update_fields=["quantity"])
 
-        order = checkout(
-            user=self.customer,
-            address_id=self.address.pk,
-        )
+        orders_before = Order.objects.count()
 
-        item = OrderItem.objects.get(order=order)
+        with self.assertRaises(ValidationError):
+            checkout(
+                user=self.customer,
+                address_id=self.address.pk,
+            )
 
-        self.assertEqual(item.quantity, Decimal("0.750"))
-        self.assertEqual(
-            item.stock_quantity_at_order,
-            Decimal("0.500"),
-        )
-        self.assertTrue(item.stock_warning)
-        self.assertEqual(order.status, Order.Status.PENDING)
+        self.assertEqual(Order.objects.count(), orders_before)
 
-        inventory.refresh_from_db()
-        self.assertEqual(inventory.quantity, Decimal("0.500"))
+        self.cart.refresh_from_db()
+        self.assertEqual(self.cart.status, Cart.Status.ACTIVE)
 
-    def test_checkout_without_inventory_saves_no_stock_warning(self):
-        order = checkout(
-            user=self.customer,
-            address_id=self.address.pk,
-        )
+    def test_checkout_rejects_without_inventory(self):
+        Inventory.objects.filter(variant=self.variant).delete()
 
-        item = OrderItem.objects.get(order=order)
+        orders_before = Order.objects.count()
 
-        self.assertIsNone(item.stock_quantity_at_order)
-        self.assertFalse(item.stock_warning) 
+        with self.assertRaises(ValidationError):
+            checkout(
+                user=self.customer,
+                address_id=self.address.pk,
+            )
+
+        self.assertEqual(Order.objects.count(), orders_before)
+
+        self.cart.refresh_from_db()
+        self.assertEqual(self.cart.status, Cart.Status.ACTIVE)
         
         
     def test_checkout_rejects_order_below_delivery_zone_minimum(self):
@@ -518,6 +521,11 @@ class OrderStatusTransitionTests(TransactionTestCase):
             sale_price="100.00",
             cost_price="70.00",
             is_available=True,
+        )
+
+        Inventory.objects.create(
+            variant=variant,
+            quantity=Decimal("1000.000"),
         )
 
         cart = Cart.objects.create(
@@ -1422,6 +1430,11 @@ class OrderViewsTests(TestCase):
             sale_price="100.00",
             cost_price="70.00",
             is_available=True,
+        )
+
+        Inventory.objects.create(
+            variant=variant,
+            quantity=Decimal("1000.000"),
         )
 
         self.order = self._create_order(
@@ -2523,6 +2536,11 @@ class OrderAuditTests(TestCase):
             sale_price="100.00",
             cost_price="70.00",
             is_available=True,
+        )
+
+        Inventory.objects.create(
+            variant=self.variant,
+            quantity=Decimal("1000.000"),
         )
 
     def _cart(self):

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}حذف منتج - إدارة الكتالوج{% endblock %}
+{% block content %}
+    <div class="form-narrow">
+        <div class="card">
+            <h1 class="form-title">حذف منتج</h1>
+            <p class="muted form-subtitle">هل تريد حذف المنتج «{{ product.name }}»؟</p>
+            <p class="muted">سيتم إخفاء المنتج فورًا من المتجر والكتالوج النشط، مع الاحتفاظ ببياناته وسجلاته التاريخية.</p>
+
+            <form method="post">
+                {% csrf_token %}
+                <div class="form-actions">
+                    <button type="submit" class="btn">تأكيد الحذف</button>
+                    <a class="btn outline"
+                       href="{% url 'catalog:manage_product_list' %}">إلغاء</a>
+                </div>
+            </form>
+        </div>
+    </div>
+{% endblock %}

@@ -3,9 +3,17 @@ from decimal import Decimal
 from django.urls import reverse
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.test import TestCase
-from .services import change_stock, update_low_stock_threshold
+from .services import (
+    change_stock,
+    deduct_stock,
+    release_stock,
+    reserve_stock,
+    update_low_stock_threshold,
+)
 from accounts.models import User, UserRole
 from catalog.models import Category, Product, ProductVariant
+from orders.models import Order, OrderItem
+from orders.services import transition_order_status
 
 from .models import Inventory, StockMovement
 from .services import change_stock
@@ -817,3 +825,360 @@ class StockMovementAuditTests(TestCase):
         self.assertFalse(StockMovement.objects.exists())
         self.assertFalse(Inventory.objects.exists())
         self.assertEqual(AuditLog.objects.count(), 0)
+
+
+class InventoryReservationTests(TestCase):
+    def setUp(self):
+        from unittest.mock import patch  # noqa: F401
+
+        self.owner = User.objects.create_user(
+            email="res-owner@example.com",
+            password="TestPassword123!",
+            role=UserRole.STORE_OWNER,
+        )
+        self.customer = User.objects.create_user(
+            email="res-customer@example.com",
+            password="TestPassword123!",
+            role=UserRole.CUSTOMER,
+        )
+
+        category = Category.objects.create(
+            name="ResCat",
+            slug="res-cat",
+            is_active=True,
+        )
+        product = Product.objects.create(
+            name="ResProduct",
+            category=category,
+            slug="res-product",
+            is_active=True,
+        )
+        self.variant1 = ProductVariant.objects.create(
+            product=product,
+            option_name="1kg",
+            quantity_value=Decimal("1.000"),
+            unit="kg",
+            sale_price=Decimal("10.00"),
+            is_available=True,
+        )
+        self.variant2 = ProductVariant.objects.create(
+            product=product,
+            option_name="2kg",
+            quantity_value=Decimal("2.000"),
+            unit="kg",
+            sale_price=Decimal("18.00"),
+            is_available=True,
+        )
+        Inventory.objects.create(
+            variant=self.variant1, quantity=Decimal("50.000")
+        )
+        Inventory.objects.create(
+            variant=self.variant2, quantity=Decimal("50.000")
+        )
+
+    def _inventory(self, variant):
+        return Inventory.objects.get(variant=variant)
+
+    def _create_order(self, status, items):
+        order = Order.objects.create(
+            order_number=f"SEM-TEST-{Order.objects.count() + 1:05d}",
+            customer=self.customer,
+            customer_name="Customer",
+            recipient_name="Customer",
+            phone="0500000000",
+            address_details="Address",
+            delivery_zone_name="Zone",
+            delivery_fee=Decimal("0.00"),
+            subtotal=Decimal("0.00"),
+            discount_total=Decimal("0.00"),
+            grand_total=Decimal("0.00"),
+            status=status,
+            stock_reserved=True,
+        )
+        for variant, quantity in items:
+            line_total = (variant.sale_price * quantity).quantize(
+                Decimal("0.01")
+            )
+            OrderItem.objects.create(
+                order=order,
+                variant=variant,
+                product=variant.product,
+                product_name=variant.product.name,
+                option_name=variant.option_name,
+                quantity_value=variant.quantity_value,
+                unit=variant.unit,
+                unit_price=variant.sale_price,
+                quantity=quantity,
+                discount_amount=Decimal("0.00"),
+                line_total=line_total,
+            )
+        return order
+
+    def test_reserve_30_of_50(self):
+        reserve_stock(
+            variant_quantities=[(self.variant1.pk, Decimal("30"))],
+            user=self.customer,
+        )
+        inv = self._inventory(self.variant1)
+        self.assertEqual(inv.quantity, Decimal("50.000"))
+        self.assertEqual(inv.reserved_quantity, Decimal("30.000"))
+        self.assertEqual(inv.available_quantity, Decimal("20.000"))
+
+    def test_reserve_more_than_available_rejected(self):
+        reserve_stock(
+            variant_quantities=[(self.variant1.pk, Decimal("30"))],
+            user=self.customer,
+        )
+        with self.assertRaises(ValidationError):
+            reserve_stock(
+                variant_quantities=[(self.variant1.pk, Decimal("25"))],
+                user=self.customer,
+            )
+        inv = self._inventory(self.variant1)
+        self.assertEqual(inv.reserved_quantity, Decimal("30.000"))
+
+    def test_deliver_deducts_reserved_once(self):
+        from unittest.mock import patch
+
+        reserve_stock(
+            variant_quantities=[(self.variant1.pk, Decimal("30"))],
+            user=self.customer,
+        )
+        order = self._create_order(
+            Order.Status.OUT_FOR_DELIVERY,
+            [(self.variant1, Decimal("30"))],
+        )
+        with patch("commissions.services.accrue_for_order"):
+            transition_order_status(
+                order_id=order.pk,
+                new_status=Order.Status.DELIVERED,
+                performed_by=self.owner,
+            )
+        inv = self._inventory(self.variant1)
+        self.assertEqual(inv.quantity, Decimal("20.000"))
+        self.assertEqual(inv.reserved_quantity, Decimal("0.000"))
+        self.assertEqual(inv.available_quantity, Decimal("20.000"))
+
+    def test_cancel_releases_reservation(self):
+        reserve_stock(
+            variant_quantities=[(self.variant1.pk, Decimal("30"))],
+            user=self.customer,
+        )
+        order = self._create_order(
+            Order.Status.PENDING,
+            [(self.variant1, Decimal("30"))],
+        )
+        transition_order_status(
+            order_id=order.pk,
+            new_status=Order.Status.CANCELLED,
+            performed_by=self.owner,
+            reason="customer request",
+        )
+        inv = self._inventory(self.variant1)
+        self.assertEqual(inv.quantity, Decimal("50.000"))
+        self.assertEqual(inv.reserved_quantity, Decimal("0.000"))
+
+    def test_reject_releases_reservation_once(self):
+        reserve_stock(
+            variant_quantities=[(self.variant1.pk, Decimal("30"))],
+            user=self.customer,
+        )
+        order = self._create_order(
+            Order.Status.PENDING,
+            [(self.variant1, Decimal("30"))],
+        )
+        transition_order_status(
+            order_id=order.pk,
+            new_status=Order.Status.REJECTED,
+            performed_by=self.owner,
+        )
+        inv = self._inventory(self.variant1)
+        self.assertEqual(inv.reserved_quantity, Decimal("0.000"))
+        # Repeating a terminal transition is rejected (no double release).
+        with self.assertRaises(ValidationError):
+            transition_order_status(
+                order_id=order.pk,
+                new_status=Order.Status.REJECTED,
+                performed_by=self.owner,
+            )
+        self.assertEqual(
+            self._inventory(self.variant1).reserved_quantity,
+            Decimal("0.000"),
+        )
+
+    def test_repeat_delivered_does_not_double_deduct(self):
+        from unittest.mock import patch
+
+        reserve_stock(
+            variant_quantities=[(self.variant1.pk, Decimal("30"))],
+            user=self.customer,
+        )
+        order = self._create_order(
+            Order.Status.OUT_FOR_DELIVERY,
+            [(self.variant1, Decimal("30"))],
+        )
+        with patch("commissions.services.accrue_for_order"):
+            transition_order_status(
+                order_id=order.pk,
+                new_status=Order.Status.DELIVERED,
+                performed_by=self.owner,
+            )
+            with self.assertRaises(ValidationError):
+                transition_order_status(
+                    order_id=order.pk,
+                    new_status=Order.Status.DELIVERED,
+                    performed_by=self.owner,
+                )
+        inv = self._inventory(self.variant1)
+        self.assertEqual(inv.quantity, Decimal("20.000"))
+        self.assertEqual(inv.reserved_quantity, Decimal("0.000"))
+
+    def test_manual_removal_cannot_take_reserved(self):
+        reserve_stock(
+            variant_quantities=[(self.variant1.pk, Decimal("30"))],
+            user=self.customer,
+        )
+        with self.assertRaises(ValidationError):
+            change_stock(
+                variant_id=self.variant1.pk,
+                quantity=Decimal("25"),
+                movement_type=StockMovement.MovementType.REMOVAL,
+                reason="manual",
+                user=self.owner,
+            )
+        inv = self._inventory(self.variant1)
+        self.assertEqual(inv.quantity, Decimal("50.000"))
+        self.assertEqual(inv.reserved_quantity, Decimal("30.000"))
+
+    def test_multi_variant_reservation_is_atomic(self):
+        reserve_stock(
+            variant_quantities=[
+                (self.variant1.pk, Decimal("30")),
+                (self.variant2.pk, Decimal("40")),
+            ],
+            user=self.customer,
+        )
+        # Second reservation: v2 exceeds available (10 left) -> whole call fails.
+        with self.assertRaises(ValidationError):
+            reserve_stock(
+                variant_quantities=[
+                    (self.variant1.pk, Decimal("10")),
+                    (self.variant2.pk, Decimal("60")),
+                ],
+                user=self.customer,
+            )
+        # v1 must remain at 30 (no partial reservation).
+        self.assertEqual(
+            self._inventory(self.variant1).reserved_quantity,
+            Decimal("30.000"),
+        )
+        self.assertEqual(
+            self._inventory(self.variant2).reserved_quantity,
+            Decimal("40.000"),
+        )
+
+    def _variant_without_inventory(self):
+        return ProductVariant.objects.create(
+            product=self.variant1.product,
+            option_name="3kg",
+            quantity_value=Decimal("3.000"),
+            unit="kg",
+            sale_price=Decimal("30.00"),
+            is_available=True,
+        )
+
+    def test_reserve_without_inventory_rejected(self):
+        variant3 = self._variant_without_inventory()
+        with self.assertRaises(ValidationError):
+            reserve_stock(
+                variant_quantities=[(variant3.pk, Decimal("5"))],
+                user=self.customer,
+            )
+
+    def test_mixed_tracked_untracked_no_partial(self):
+        variant3 = self._variant_without_inventory()
+        with self.assertRaises(ValidationError):
+            reserve_stock(
+                variant_quantities=[
+                    (self.variant1.pk, Decimal("10")),
+                    (variant3.pk, Decimal("5")),
+                ],
+                user=self.customer,
+            )
+        self.assertEqual(
+            self._inventory(self.variant1).reserved_quantity,
+            Decimal("0.000"),
+        )
+
+    def test_duplicate_variant_aggregates(self):
+        reserve_stock(
+            variant_quantities=[
+                (self.variant1.pk, Decimal("20")),
+                (self.variant1.pk, Decimal("10")),
+            ],
+            user=self.customer,
+        )
+        self.assertEqual(
+            self._inventory(self.variant1).reserved_quantity,
+            Decimal("30.000"),
+        )
+
+    def test_duplicate_variant_over_available_rejected(self):
+        with self.assertRaises(ValidationError):
+            reserve_stock(
+                variant_quantities=[
+                    (self.variant1.pk, Decimal("30")),
+                    (self.variant1.pk, Decimal("30")),
+                ],
+                user=self.customer,
+            )
+        inv = self._inventory(self.variant1)
+        self.assertEqual(inv.reserved_quantity, Decimal("0.000"))
+        self.assertEqual(inv.quantity, Decimal("50.000"))
+
+    def test_old_unreserved_order_unaffected(self):
+        from unittest.mock import patch
+
+        order = self._create_order(
+            Order.Status.OUT_FOR_DELIVERY,
+            [(self.variant1, Decimal("30"))],
+        )
+        order.stock_reserved = False
+        order.save(update_fields=["stock_reserved"])
+
+        with patch("commissions.services.accrue_for_order"):
+            transition_order_status(
+                order_id=order.pk,
+                new_status=Order.Status.DELIVERED,
+                performed_by=self.owner,
+            )
+
+        inv = self._inventory(self.variant1)
+        self.assertEqual(inv.quantity, Decimal("50.000"))
+        self.assertEqual(inv.reserved_quantity, Decimal("0.000"))
+
+    def test_inconsistent_deduct_no_partial(self):
+        reserve_stock(
+            variant_quantities=[
+                (self.variant1.pk, Decimal("30")),
+                (self.variant2.pk, Decimal("40")),
+            ],
+            user=self.customer,
+        )
+        # Simulate a lost/corrupted reservation on v2.
+        inv2 = self._inventory(self.variant2)
+        inv2.reserved_quantity = Decimal("0.000")
+        inv2.save(update_fields=["reserved_quantity"])
+
+        with self.assertRaises(ValidationError):
+            deduct_stock(
+                variant_quantities=[
+                    (self.variant1.pk, Decimal("30")),
+                    (self.variant2.pk, Decimal("40")),
+                ],
+                user=self.owner,
+            )
+
+        inv1 = self._inventory(self.variant1)
+        self.assertEqual(inv1.quantity, Decimal("50.000"))
+        self.assertEqual(inv1.reserved_quantity, Decimal("30.000"))

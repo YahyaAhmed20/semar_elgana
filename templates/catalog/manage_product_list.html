@@ -35,6 +35,8 @@
                             <td>
                                 <a class="btn sm outline"
                                    href="{% url 'catalog:manage_product_update' product.id %}">إدارة</a>
+                                <a class="btn sm outline"
+                                   href="{% url 'catalog:manage_product_delete' product.id %}">حذف</a>
                             </td>
                         </tr>
                     {% endfor %}

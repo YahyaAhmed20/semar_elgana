@@ -1,0 +1,4602 @@
+/* ==========================================================================
+   SEMAR — Page Enhancements (Task 3.1)
+   تحسينات إضافية فوق store.css — بتركز على الصفحة الرئيسية
+   Loaded AFTER theme/overrides.css
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. HOME HERO — تحسين كبير
+   -------------------------------------------------------------------------- */
+.home-hero {
+    background: linear-gradient(135deg,
+        var(--color-primary) 0%,
+        var(--color-primary-light) 60%,
+        #3A8C6A 100%);
+    color: #fff;
+    border-radius: var(--radius-xl);
+    padding: var(--space-12) var(--space-8);
+    box-shadow: var(--shadow-lg);
+    position: relative;
+    overflow: hidden;
+}
+
+/* دواير ديكورية */
+.home-hero::before,
+.home-hero::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+}
+.home-hero::before {
+    inline-size: 320px;
+    block-size: 320px;
+    background: rgba(244, 162, 97, 0.18);
+    inset-inline-end: -120px;
+    top: -120px;
+}
+.home-hero::after {
+    inline-size: 200px;
+    block-size: 200px;
+    background: rgba(255, 255, 255, 0.08);
+    inset-inline-start: -80px;
+    bottom: -80px;
+}
+
+.home-hero-content {
+    position: relative;
+    z-index: 1;
+}
+
+.home-hero-content h1 {
+    color: #fff;
+    font-size: var(--font-size-3xl);
+    line-height: var(--line-height-tight);
+    margin: 0 0 var(--space-4);
+}
+
+.home-hero-content p {
+    color: rgba(255, 255, 255, 0.92);
+    font-size: var(--font-size-md);
+    margin: 0 0 var(--space-6);
+    line-height: var(--line-height-relaxed);
+}
+
+.home-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+}
+
+.home-hero-actions .btn {
+    background: #fff;
+    color: var(--color-primary);
+    box-shadow: var(--shadow-md);
+}
+.home-hero-actions .btn:hover {
+    background: var(--color-background);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+}
+
+.home-hero-actions .btn.outline {
+    background: transparent;
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.6);
+    box-shadow: none;
+}
+.home-hero-actions .btn.outline:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: #fff;
+}
+
+.home-hero-media {
+    position: relative;
+    z-index: 1;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    aspect-ratio: 4 / 3;
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.home-hero-img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* Placeholder في الـ hero */
+.home-hero-media .media-placeholder--lg {
+    inline-size: 100%;
+    block-size: 100%;
+    min-block-size: 100%;
+    background: linear-gradient(135deg,
+        rgba(255, 255, 255, 0.15) 0%,
+        rgba(244, 162, 97, 0.25) 100%);
+    color: #fff;
+    font-size: var(--font-size-2xl);
+    letter-spacing: 4px;
+}
+
+/* --------------------------------------------------------------------------
+   2. SECTION HEAD — تحسين
+   -------------------------------------------------------------------------- */
+.section-head {
+    border-bottom: 2px solid var(--color-border);
+    padding-block-end: var(--space-3);
+    margin-block-end: var(--space-6);
+}
+
+.section-head h2 {
+    color: var(--color-primary);
+    font-size: var(--font-size-xl);
+    position: relative;
+    padding-inline-start: var(--space-4);
+}
+.section-head h2::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    inline-size: 4px;
+    block-size: 70%;
+    background: var(--color-accent);
+    border-radius: var(--radius-sm);
+}
+
+/* --------------------------------------------------------------------------
+   3. CATEGORY CARD — تحسين
+   -------------------------------------------------------------------------- */
+.category-grid .category-card {
+    background: var(--color-surface);
+    overflow: hidden;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+    transition: transform var(--transition-base),
+                box-shadow var(--transition-base),
+                border-color var(--transition-base);
+}
+
+.category-grid .category-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--color-primary-light);
+}
+
+.category-grid .category-thumb {
+    inline-size: 100%;
+    block-size: 120px;
+    object-fit: cover;
+    border-radius: 0;
+    margin: 0;
+}
+
+.category-grid .category-card .cat-name {
+    padding: var(--space-3) var(--space-2);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-primary);
+    font-size: var(--font-size-sm);
+}
+
+.category-grid .category-card:hover .cat-name {
+    color: var(--color-primary);
+}
+
+/* لو مفيش صورة */
+.category-grid .category-card:not(:has(.category-thumb)) {
+    min-block-size: 96px;
+    justify-content: center;
+    padding: var(--space-4);
+}
+
+/* --------------------------------------------------------------------------
+   4. PRODUCT CARD في الصفحة الرئيسية — تحسين
+   -------------------------------------------------------------------------- */
+.featured-grid .product-card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    transition: transform var(--transition-base),
+                box-shadow var(--transition-base);
+}
+
+.featured-grid .product-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+}
+
+.featured-grid .product-card .thumb {
+    aspect-ratio: 1 / 1;
+    background: var(--color-background);
+    display: block;
+    overflow: hidden;
+}
+
+.featured-grid .product-card .thumb img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    transition: transform var(--transition-base);
+}
+
+.featured-grid .product-card:hover .thumb img {
+    transform: scale(1.06);
+}
+
+/* مهم: تثبيت h3 جوه الكارت عشان ميتأثرش بـ h3 العام */
+.featured-grid .product-card .body h3,
+.product-card .body h3 {
+    margin: var(--space-1) 0;
+    font-size: var(--font-size-base);
+    line-height: var(--line-height-tight);
+    color: var(--color-text-primary);
+    font-weight: var(--font-weight-semibold);
+}
+
+.product-card .body h3 a {
+    color: inherit;
+    text-decoration: none;
+    transition: color var(--transition-fast);
+}
+.product-card .body h3 a:hover {
+    color: var(--color-primary);
+    text-decoration: none;
+}
+
+.product-card .body .cat {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-medium);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.product-card .body .price {
+    color: var(--color-accent);
+    font-weight: var(--font-weight-bold);
+    font-size: var(--font-size-md);
+    margin-block-start: auto;
+    padding-block-start: var(--space-2);
+}
+
+/* --------------------------------------------------------------------------
+   5. TRUST GRID — أيقونات (اختياري، بدون HTML changes)
+   -------------------------------------------------------------------------- */
+.trust-item {
+    position: relative;
+    padding-block-start: var(--space-8);
+    border-top: 3px solid var(--color-primary-light);
+}
+
+.trust-item h3 {
+    color: var(--color-primary);
+    font-size: var(--font-size-md);
+    margin: 0 0 var(--space-2);
+    position: relative;
+    padding-inline-start: var(--space-6);
+}
+
+.trust-item h3::before {
+    content: "✓";
+    position: absolute;
+    inset-inline-start: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    inline-size: 24px;
+    block-size: 24px;
+    border-radius: 50%;
+    background: var(--color-success-surface);
+    color: var(--color-success);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-bold);
+}
+
+.trust-item p {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+    margin: 0;
+    line-height: var(--line-height-relaxed);
+}
+
+/* --------------------------------------------------------------------------
+   6. FINAL CTA — تحسين
+   -------------------------------------------------------------------------- */
+.final-cta {
+    background: linear-gradient(135deg,
+        var(--color-primary) 0%,
+        var(--color-primary-light) 100%);
+    position: relative;
+    overflow: hidden;
+}
+
+.final-cta::before {
+    content: "";
+    position: absolute;
+    inline-size: 280px;
+    block-size: 280px;
+    background: rgba(244, 162, 97, 0.2);
+    border-radius: 50%;
+    inset-inline-end: -100px;
+    top: -100px;
+    pointer-events: none;
+}
+
+.final-cta h2 {
+    color: #fff;
+    font-size: var(--font-size-2xl);
+    position: relative;
+    z-index: 1;
+}
+
+.final-cta p {
+    color: rgba(255, 255, 255, 0.9);
+    font-size: var(--font-size-md);
+    position: relative;
+    z-index: 1;
+    margin: 0 0 var(--space-6);
+}
+
+.final-cta .btn {
+    background: #fff;
+    color: var(--color-primary);
+    position: relative;
+    z-index: 1;
+    padding: var(--space-3) var(--space-8);
+    font-size: var(--font-size-base);
+    box-shadow: var(--shadow-md);
+}
+.final-cta .btn:hover {
+    background: var(--color-background);
+    transform: translateY(-2px);
+}
+
+/* --------------------------------------------------------------------------
+   7. RESPONSIVE
+   -------------------------------------------------------------------------- */
+@media (max-width: 1024px) {
+    .home-hero {
+        padding: var(--space-8) var(--space-6);
+    }
+}
+
+@media (max-width: 760px) {
+    .home-hero {
+        padding: var(--space-6) var(--space-4);
+        grid-template-columns: 1fr !important;
+    }
+    .home-hero-content h1 {
+        font-size: var(--font-size-2xl);
+    }
+    .home-hero-content p {
+        font-size: var(--font-size-base);
+    }
+    .home-hero-media {
+        aspect-ratio: 16 / 9;
+    }
+    .section-head h2 {
+        font-size: var(--font-size-lg);
+    }
+    .final-cta {
+        padding: var(--space-8) var(--space-4);
+    }
+    .final-cta h2 {
+        font-size: var(--font-size-xl);
+    }
+    .trust-item {
+        padding-block-start: var(--space-6);
+    }
+}
+
+@media (max-width: 480px) {
+    .home-hero {
+        border-radius: var(--radius-lg);
+        padding: var(--space-6) var(--space-3);
+    }
+    .home-hero-content h1 {
+        font-size: var(--font-size-xl);
+    }
+    .home-hero-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .home-hero-actions .btn {
+        width: 100%;
+        text-align: center;
+    }
+}
+
+/* ==========================================================================
+   Catalog / Product List — تحسينات إضافية (Task 3.2)
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. CATALOG HEADER
+   -------------------------------------------------------------------------- */
+.catalog-header {
+    margin-block-end: var(--space-6);
+    padding-block-end: var(--space-4);
+    border-bottom: 2px solid var(--color-border);
+}
+
+.catalog-header h1 {
+    color: var(--color-primary);
+    font-size: var(--font-size-2xl);
+    margin: 0 0 var(--space-2);
+    position: relative;
+    padding-inline-start: var(--space-4);
+}
+.catalog-header h1::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    inline-size: 4px;
+    block-size: 80%;
+    background: var(--color-accent);
+    border-radius: var(--radius-sm);
+}
+
+.catalog-header p {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+    margin: 0;
+}
+
+/* --------------------------------------------------------------------------
+   2. CATALOG SEARCH (form + .card)
+   -------------------------------------------------------------------------- */
+.catalog-search.card {
+    padding: var(--space-4);
+    background: var(--color-background);
+    border: 1px solid var(--color-border);
+    box-shadow: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    align-items: center;
+    margin-block-end: var(--space-6);
+}
+
+.catalog-search input[type="search"] {
+    flex: 1;
+    min-inline-size: 220px;
+    margin: 0;
+    background: var(--color-surface);
+}
+
+.catalog-search button[type="submit"] {
+    margin: 0;
+    flex-shrink: 0;
+}
+
+.catalog-search .btn.outline {
+    margin: 0;
+    flex-shrink: 0;
+}
+
+/* --------------------------------------------------------------------------
+   3. FILTER CHIPS
+   -------------------------------------------------------------------------- */
+.filter-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-block-end: var(--space-6);
+}
+
+.chip {
+    display: inline-flex;
+    align-items: center;
+    padding: var(--space-2) var(--space-4);
+    background: var(--color-surface);
+    border: 1.5px solid var(--color-border);
+    border-radius: 999px;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    text-decoration: none;
+    transition: all var(--transition-fast);
+    box-shadow: var(--shadow-sm);
+}
+
+.chip:hover {
+    background: var(--color-background);
+    color: var(--color-primary);
+    border-color: var(--color-primary-light);
+    text-decoration: none;
+    transform: translateY(-1px);
+}
+
+.chip.is-active {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: #fff;
+    font-weight: var(--font-weight-semibold);
+    box-shadow: var(--shadow-md);
+}
+
+.chip.is-active:hover {
+    background: var(--color-primary-hover);
+    border-color: var(--color-primary-hover);
+    color: #fff;
+}
+
+/* --------------------------------------------------------------------------
+   4. RESULTS BAR
+   -------------------------------------------------------------------------- */
+.results-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-block-end: var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+}
+
+.results-bar .muted {
+    color: var(--color-text-muted);
+    font-weight: var(--font-weight-regular);
+}
+
+/* --------------------------------------------------------------------------
+   5. PRODUCT CARD في catalog-grid — تثبيت h3
+   -------------------------------------------------------------------------- */
+.catalog-grid .product-card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    transition: transform var(--transition-base),
+                box-shadow var(--transition-base);
+}
+
+.catalog-grid .product-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+}
+
+.catalog-grid .product-card .thumb {
+    aspect-ratio: 1 / 1;
+    background: var(--color-background);
+    display: block;
+    overflow: hidden;
+}
+
+.catalog-grid .product-card .thumb img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    transition: transform var(--transition-base);
+}
+
+.catalog-grid .product-card:hover .thumb img {
+    transform: scale(1.06);
+}
+
+.catalog-grid .product-card .body {
+    padding: var(--space-4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    flex: 1;
+}
+
+.catalog-grid .product-card .body h3 {
+    margin: var(--space-1) 0;
+    font-size: var(--font-size-base);
+    line-height: var(--line-height-tight);
+    color: var(--color-text-primary);
+    font-weight: var(--font-weight-semibold);
+}
+
+.catalog-grid .product-card .body h3 a {
+    color: inherit;
+    text-decoration: none;
+    transition: color var(--transition-fast);
+}
+.catalog-grid .product-card .body h3 a:hover {
+    color: var(--color-primary);
+    text-decoration: none;
+}
+
+.catalog-grid .product-card .body .cat {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-medium);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.catalog-grid .product-card .body .price {
+    color: var(--color-accent);
+    font-weight: var(--font-weight-bold);
+    font-size: var(--font-size-md);
+    margin-block-start: auto;
+    padding-block-start: var(--space-2);
+}
+
+/* --------------------------------------------------------------------------
+   6. PAGINATION
+   -------------------------------------------------------------------------- */
+.pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    margin-block-start: var(--space-8);
+    padding: var(--space-4) 0;
+}
+
+.page-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 44px;
+    block-size: 44px;
+    padding: 0 var(--space-3);
+    background: var(--color-surface);
+    border: 1.5px solid var(--color-border);
+    border-radius: var(--radius-md);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    text-decoration: none;
+    transition: all var(--transition-fast);
+}
+
+.page-link:hover {
+    background: var(--color-background);
+    color: var(--color-primary);
+    border-color: var(--color-primary-light);
+    text-decoration: none;
+    transform: translateY(-1px);
+}
+
+.page-link.is-active {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: #fff;
+    font-weight: var(--font-weight-bold);
+    box-shadow: var(--shadow-md);
+    cursor: default;
+}
+
+.page-link.is-disabled {
+    opacity: 0.4;
+    pointer-events: none;
+    cursor: not-allowed;
+}
+
+/* --------------------------------------------------------------------------
+   7. EMPTY STATE
+   -------------------------------------------------------------------------- */
+.card.empty {
+    text-align: center;
+    padding: var(--space-12) var(--space-6);
+    background: var(--color-surface);
+    border: 2px dashed var(--color-border);
+    box-shadow: none;
+}
+
+.card.empty p {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-base);
+    margin: var(--space-2) 0;
+}
+
+.card.empty .btn {
+    margin-block-start: var(--space-3);
+}
+
+/* --------------------------------------------------------------------------
+   8. RESPONSIVE
+   -------------------------------------------------------------------------- */
+@media (max-width: 760px) {
+    .catalog-header h1 {
+        font-size: var(--font-size-xl);
+    }
+
+    .catalog-search.card {
+        padding: var(--space-3);
+    }
+
+    .catalog-search input[type="search"] {
+        min-inline-size: 100%;
+        flex-basis: 100%;
+    }
+
+    .catalog-search button[type="submit"],
+    .catalog-search .btn.outline {
+        flex: 1;
+        min-inline-size: 100px;
+    }
+
+    .results-bar {
+        font-size: var(--font-size-xs);
+        padding: var(--space-2) var(--space-3);
+    }
+
+    .pagination {
+        gap: var(--space-1);
+    }
+
+    .page-link {
+        min-inline-size: 38px;
+        block-size: 38px;
+        padding: 0 var(--space-2);
+        font-size: var(--font-size-xs);
+    }
+
+    .card.empty {
+        padding: var(--space-8) var(--space-4);
+    }
+}
+
+@media (max-width: 480px) {
+    .catalog-header h1 {
+        font-size: var(--font-size-lg);
+    }
+
+    .filter-chips {
+        gap: var(--space-1);
+    }
+
+    .chip {
+        padding: var(--space-1) var(--space-3);
+        font-size: var(--font-size-xs);
+    }
+}
+
+/* ==========================================================================
+   Product Detail — تحسينات إضافية (Task 3.3)
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. BREADCRUMB
+   -------------------------------------------------------------------------- */
+.breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin-block-end: var(--space-6);
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+}
+
+.breadcrumb a {
+    color: var(--color-text-secondary);
+    text-decoration: none;
+    transition: color var(--transition-fast);
+}
+.breadcrumb a:hover {
+    color: var(--color-primary);
+    text-decoration: none;
+}
+
+.breadcrumb span[aria-hidden="true"] {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+}
+
+.breadcrumb > span:last-child {
+    color: var(--color-text-primary);
+    font-weight: var(--font-weight-semibold);
+}
+
+/* --------------------------------------------------------------------------
+   2. PRODUCT DETAIL GRID
+   -------------------------------------------------------------------------- */
+.pd-grid {
+    display: grid;
+    gap: var(--space-8);
+    align-items: start;
+    margin-block-end: var(--space-8);
+}
+
+/* --------------------------------------------------------------------------
+   3. GALLERY
+   -------------------------------------------------------------------------- */
+.pd-gallery.card {
+    padding: var(--space-4);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+}
+
+.pd-main-image {
+    inline-size: 100%;
+    block-size: auto;
+    max-block-size: 480px;
+    object-fit: contain;
+    border-radius: var(--radius-md);
+    background: var(--color-background);
+    display: block;
+    margin-block-end: var(--space-4);
+}
+
+/* Placeholder في الـ gallery */
+.pd-gallery .media-placeholder--lg {
+    aspect-ratio: 1 / 1;
+    inline-size: 100%;
+    block-size: auto;
+    border-radius: var(--radius-md);
+    background: linear-gradient(135deg,
+        var(--color-primary) 0%,
+        var(--color-primary-light) 100%);
+    color: #fff;
+    font-size: var(--font-size-xl);
+    letter-spacing: 4px;
+    margin-block-end: var(--space-4);
+}
+
+/* --------------------------------------------------------------------------
+   4. THUMBNAILS
+   -------------------------------------------------------------------------- */
+.pd-thumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding-block-start: var(--space-2);
+    border-top: 1px solid var(--color-border);
+}
+
+.pd-thumb {
+    inline-size: 80px;
+    block-size: 80px;
+    overflow: hidden;
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-background);
+    transition: border-color var(--transition-fast),
+                transform var(--transition-fast),
+                box-shadow var(--transition-fast);
+    cursor: pointer;
+}
+
+.pd-thumb:hover {
+    border-color: var(--color-primary-light);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
+}
+
+.pd-thumb img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* --------------------------------------------------------------------------
+   5. PRODUCT INFO
+   -------------------------------------------------------------------------- */
+.pd-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.pd-info .cat {
+    display: inline-block;
+    align-self: flex-start;
+    padding: var(--space-1) var(--space-3);
+    background: var(--color-background);
+    border-radius: 999px;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-medium);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-block-end: var(--space-3);
+}
+
+.pd-info h1 {
+    color: var(--color-primary);
+    font-size: var(--font-size-2xl);
+    line-height: var(--line-height-tight);
+    margin: 0 0 var(--space-3);
+}
+
+.pd-desc {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-base);
+    line-height: var(--line-height-relaxed);
+    margin: 0 0 var(--space-6);
+}
+
+/* --------------------------------------------------------------------------
+   6. VARIANTS
+   -------------------------------------------------------------------------- */
+.pd-variants-title {
+    margin: var(--space-4) 0 var(--space-3);
+    font-size: var(--font-size-lg);
+    color: var(--color-text-primary);
+    font-weight: var(--font-weight-bold);
+    padding-block-end: var(--space-2);
+    border-bottom: 2px solid var(--color-border);
+}
+
+.pd-variants {
+    display: grid;
+    gap: var(--space-3);
+}
+
+.pd-variant {
+    padding: var(--space-4);
+    background: var(--color-surface);
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    transition: border-color var(--transition-fast),
+                box-shadow var(--transition-fast),
+                transform var(--transition-fast);
+}
+
+.pd-variant:hover {
+    border-color: var(--color-primary-light);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-1px);
+}
+
+.pd-variant-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-block-end: var(--space-2);
+}
+
+.pd-variant-name {
+    font-weight: var(--font-weight-bold);
+    font-size: var(--font-size-base);
+    color: var(--color-text-primary);
+}
+
+.pd-variant-head .muted {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+    background: var(--color-background);
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-sm);
+}
+
+.pd-variant-price {
+    margin: var(--space-2) 0 var(--space-3);
+    color: var(--color-accent);
+    font-weight: var(--font-weight-bold);
+    font-size: var(--font-size-xl);
+    line-height: 1;
+}
+
+.pd-variant-price::after {
+    content: " فقط";
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+    font-weight: var(--font-weight-regular);
+}
+
+/* --------------------------------------------------------------------------
+   7. ADD TO CART FORM
+   -------------------------------------------------------------------------- */
+.pd-add {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+    margin: 0;
+}
+
+.pd-add input[type="number"] {
+    max-inline-size: 110px;
+    margin: 0;
+    padding: var(--space-3);
+    text-align: center;
+    font-weight: var(--font-weight-semibold);
+}
+
+.pd-add .btn {
+    flex: 1;
+    min-inline-size: 140px;
+}
+
+.pd-note {
+    display: inline-block;
+    padding: var(--space-2) var(--space-3);
+    background: var(--color-warning-surface);
+    color: var(--color-warning);
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+}
+
+/* --------------------------------------------------------------------------
+   8. BACK BUTTON
+   -------------------------------------------------------------------------- */
+.pd-back {
+    margin-block-start: var(--space-8);
+    padding-block-start: var(--space-4);
+    border-top: 1px solid var(--color-border);
+}
+
+.pd-back .btn {
+    display: inline-flex;
+}
+
+/* --------------------------------------------------------------------------
+   9. RESPONSIVE
+   -------------------------------------------------------------------------- */
+@media (min-width: 1024px) {
+    .pd-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: var(--space-12);
+    }
+}
+
+@media (max-width: 1024px) {
+    .pd-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .pd-main-image {
+        max-block-size: 400px;
+    }
+}
+
+@media (max-width: 760px) {
+    .breadcrumb {
+        padding: var(--space-2) var(--space-3);
+        font-size: var(--font-size-xs);
+    }
+
+    .pd-gallery.card {
+        padding: var(--space-3);
+    }
+
+    .pd-info h1 {
+        font-size: var(--font-size-xl);
+    }
+
+    .pd-variants-title {
+        font-size: var(--font-size-base);
+    }
+
+    .pd-variant {
+        padding: var(--space-3);
+    }
+
+    .pd-variant-price {
+        font-size: var(--font-size-lg);
+    }
+
+    .pd-add {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .pd-add input[type="number"] {
+        max-inline-size: 100%;
+        text-align: center;
+    }
+
+    .pd-add .btn {
+        min-inline-size: 100%;
+    }
+
+    .pd-thumb {
+        inline-size: 64px;
+        block-size: 64px;
+    }
+}
+
+@media (max-width: 480px) {
+    .pd-info h1 {
+        font-size: var(--font-size-lg);
+    }
+
+    .pd-variant-price {
+        font-size: var(--font-size-md);
+    }
+
+    .pd-thumb {
+        inline-size: 56px;
+        block-size: 56px;
+    }
+}
+
+/* ==========================================================================
+   Management Pages — تحسينات إضافية (Task 3.4)
+   يغطي: manage_variant_list, manage_product_list, manage_category_list,
+         inventory_list, reports/dashboard, إلخ
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. SECTION HEAD في صفحات الإدارة (h1 بدل h2)
+   -------------------------------------------------------------------------- */
+.section-head > div > h1,
+.section-head h1 {
+    color: var(--color-primary);
+    font-size: var(--font-size-xl);
+    margin: 0 0 var(--space-1);
+    position: relative;
+    padding-inline-start: var(--space-4);
+}
+
+.section-head > div > h1::before,
+.section-head h1::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    inline-size: 4px;
+    block-size: 80%;
+    background: var(--color-accent);
+    border-radius: var(--radius-sm);
+}
+
+.section-head > div > p.muted,
+.section-head > div > .muted {
+    margin: 0;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+}
+
+/* --------------------------------------------------------------------------
+   2. TABLES في صفحات الإدارة
+   -------------------------------------------------------------------------- */
+.order-table {
+    margin: 0;
+    box-shadow: none;
+    border-radius: 0;
+    font-size: var(--font-size-sm);
+}
+
+.order-table th {
+    background: var(--color-background);
+    color: var(--color-primary);
+    font-weight: var(--font-weight-bold);
+    font-size: var(--font-size-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    padding: var(--space-3) var(--space-4);
+    border-bottom: 2px solid var(--color-border);
+}
+
+.order-table td {
+    padding: var(--space-3) var(--space-4);
+    vertical-align: middle;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.order-table tbody tr {
+    transition: background var(--transition-fast);
+}
+
+.order-table tbody tr:hover {
+    background: var(--color-background);
+}
+
+.order-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* سعر بارز في الجدول */
+.order-table td.price {
+    color: var(--color-accent);
+    font-weight: var(--font-weight-bold);
+    font-size: var(--font-size-base);
+}
+
+/* --------------------------------------------------------------------------
+   3. CARD.TABLE-WRAP — التأكد من الشكل
+   -------------------------------------------------------------------------- */
+.card.table-wrap {
+    padding: 0;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-sm);
+}
+
+/* --------------------------------------------------------------------------
+   4. SECTION ACTIONS (أزرار الإجراءات)
+   -------------------------------------------------------------------------- */
+.section-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    align-items: center;
+    justify-content: flex-end;
+}
+
+.section-actions .btn.sm {
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--font-size-xs);
+    white-space: nowrap;
+}
+
+.section-actions form {
+    margin: 0;
+    display: inline;
+}
+
+/* --------------------------------------------------------------------------
+   5. EMPTY STATE في صفحات الإدارة (مع h2)
+   -------------------------------------------------------------------------- */
+.card.empty h2 {
+    color: var(--color-primary);
+    font-size: var(--font-size-lg);
+    margin: 0 0 var(--space-2);
+}
+
+.card.empty h2 + p {
+    margin-block-start: 0;
+}
+
+.card.empty > p:has(.btn) {
+    margin-block-start: var(--space-4);
+}
+
+/* --------------------------------------------------------------------------
+   6. ORDER BACK (زر الرجوع)
+   -------------------------------------------------------------------------- */
+.order-back {
+    margin-block-start: var(--space-8);
+    padding-block-start: var(--space-4);
+    border-top: 1px solid var(--color-border);
+    text-align: start;
+}
+
+.order-back .btn {
+    display: inline-flex;
+}
+
+/* --------------------------------------------------------------------------
+   7. FILTER BAR (search في صفحات الإدارة)
+   -------------------------------------------------------------------------- */
+.filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    align-items: center;
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    margin-block-end: var(--space-4);
+}
+
+.filter-bar input[type="search"] {
+    flex: 1;
+    min-inline-size: 200px;
+    margin: 0;
+}
+
+/* --------------------------------------------------------------------------
+   8. FORM WIDE (نموذج عريض للإدارة)
+   -------------------------------------------------------------------------- */
+.form-wide {
+    max-inline-size: 720px;
+    margin-inline: auto;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: var(--space-6);
+    box-shadow: var(--shadow-sm);
+}
+
+.form-subtitle {
+    margin: 0 0 var(--space-4);
+    text-align: center;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+}
+
+/* --------------------------------------------------------------------------
+   9. IMAGE CARD (إدارة الصور)
+   -------------------------------------------------------------------------- */
+.image-card {
+    padding: var(--space-3);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+}
+
+.image-card img {
+    inline-size: 100%;
+    block-size: 120px;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+    display: block;
+}
+
+.image-card-actions {
+    display: flex;
+    gap: var(--space-2);
+    margin-block-start: var(--space-2);
+    justify-content: center;
+}
+
+.image-preview {
+    display: flex;
+    justify-content: center;
+    margin-block-end: var(--space-4);
+    padding: var(--space-3);
+    background: var(--color-background);
+    border-radius: var(--radius-md);
+}
+
+.image-thumb {
+    max-inline-size: 220px;
+    block-size: auto;
+    border-radius: var(--radius-md);
+}
+
+/* --------------------------------------------------------------------------
+   10. THRESHOLD INPUT (inventory)
+   -------------------------------------------------------------------------- */
+.threshold-input {
+    max-inline-size: 100px;
+    margin: 0;
+    text-align: center;
+}
+
+/* --------------------------------------------------------------------------
+   11. RESPONSIVE
+   -------------------------------------------------------------------------- */
+@media (max-width: 1024px) {
+    .order-table {
+        font-size: var(--font-size-xs);
+    }
+
+    .order-table th,
+    .order-table td {
+        padding: var(--space-2) var(--space-3);
+    }
+}
+
+@media (max-width: 760px) {
+    .section-head {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-3);
+    }
+
+    .section-actions {
+        justify-content: flex-start;
+    }
+
+    .order-table {
+        white-space: nowrap;
+    }
+
+    .form-wide {
+        padding: var(--space-4);
+    }
+
+    .filter-bar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .filter-bar input[type="search"] {
+        min-inline-size: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    .section-head > div > h1,
+    .section-head h1 {
+        font-size: var(--font-size-lg);
+    }
+
+    .section-actions .btn.sm {
+        padding: var(--space-1) var(--space-2);
+        font-size: 0.7rem;
+    }
+
+    .order-table {
+        font-size: var(--font-size-xs);
+    }
+
+    .order-table th,
+    .order-table td {
+        padding: var(--space-2);
+    }
+}
+
+/* ==========================================================================
+   Forms — تحسينات إضافية (Task 3.5)
+   يغطي: manage_variant_form, manage_product_form, manage_category_form,
+         address_form, return_form, checkout, login, signup, password reset,
+         وأي نموذج تاني في المشروع
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. FORM TITLE + SUBTITLE
+   -------------------------------------------------------------------------- */
+.form-title {
+    margin: 0 0 var(--space-2);
+    text-align: center;
+    color: var(--color-primary);
+    font-size: var(--font-size-xl);
+    position: relative;
+    padding-block-end: var(--space-3);
+}
+
+.form-title::after {
+    content: "";
+    position: absolute;
+    inset-inline-start: 50%;
+    bottom: 0;
+    transform: translateX(50%);
+    inline-size: 60px;
+    block-size: 3px;
+    background: var(--color-accent);
+    border-radius: var(--radius-sm);
+}
+
+.form-subtitle {
+    margin: 0 0 var(--space-6);
+    text-align: center;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+}
+
+/* --------------------------------------------------------------------------
+   2. FORM NARROW + WIDE (حاويات النماذج)
+   -------------------------------------------------------------------------- */
+.form-narrow {
+    max-inline-size: 540px;
+    margin-inline: auto;
+}
+
+.form-narrow .card {
+    padding: var(--space-6);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+}
+
+.form-wide {
+    max-inline-size: 720px;
+    margin-inline: auto;
+}
+
+/* --------------------------------------------------------------------------
+   3. FIELD + LABEL
+   -------------------------------------------------------------------------- */
+.field {
+    margin-block-end: var(--space-4);
+    display: flex;
+    flex-direction: column;
+}
+
+.field label,
+label {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-primary);
+    margin-block-end: var(--space-2);
+    margin-block-start: 0;
+    display: block;
+}
+
+.field input,
+.field select,
+.field textarea {
+    margin: 0;
+    font-size: var(--font-size-base);
+}
+
+/* required marker */
+.field label:has(+ input[required])::after,
+.field label:has(+ input[type="email"][required])::after {
+    content: " *";
+    color: var(--color-danger);
+    font-weight: var(--font-weight-bold);
+}
+
+/* --------------------------------------------------------------------------
+   4. INPUTS (تحسين إضافي)
+   -------------------------------------------------------------------------- */
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="search"],
+input[type="tel"],
+input[type="url"],
+input[type="date"],
+select,
+textarea {
+    transition: border-color var(--transition-fast),
+                box-shadow var(--transition-fast),
+                background var(--transition-fast);
+}
+
+input[type="text"]:hover,
+input[type="email"]:hover,
+input[type="password"]:hover,
+input[type="number"]:hover,
+input[type="search"]:hover,
+input[type="tel"]:hover,
+select:hover,
+textarea:hover {
+    border-color: var(--color-border-strong);
+}
+
+input[type="text"]:focus,
+input[type="email"]:focus,
+input[type="password"]:focus,
+input[type="number"]:focus,
+input[type="search"]:focus,
+input[type="tel"]:focus,
+select:focus,
+textarea:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(45, 106, 79, 0.15);
+    background: var(--color-surface);
+}
+
+input:disabled,
+select:disabled,
+textarea:disabled {
+    background: var(--color-background);
+    color: var(--color-text-muted);
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+textarea {
+    min-block-size: 120px;
+    resize: vertical;
+    line-height: var(--line-height-normal);
+}
+
+/* --------------------------------------------------------------------------
+   5. CHECKBOX ROW
+   -------------------------------------------------------------------------- */
+.checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-block: var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-background);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: background var(--transition-fast),
+                border-color var(--transition-fast);
+}
+
+.checkbox-row:hover {
+    background: var(--color-success-surface);
+    border-color: var(--color-success);
+}
+
+.checkbox-row input[type="checkbox"] {
+    inline-size: 20px;
+    block-size: 20px;
+    margin: 0;
+    cursor: pointer;
+    accent-color: var(--color-primary);
+    flex-shrink: 0;
+}
+
+.checkbox-row label {
+    margin: 0;
+    font-weight: var(--font-weight-semibold);
+    font-size: var(--font-size-base);
+    cursor: pointer;
+    color: var(--color-text-primary);
+}
+
+/* --------------------------------------------------------------------------
+   6. FORM ACTIONS (أزرار الحفظ والإلغاء)
+   -------------------------------------------------------------------------- */
+.form-actions {
+    display: flex;
+    gap: var(--space-3);
+    margin-block-start: var(--space-6);
+    padding-block-start: var(--space-4);
+    border-top: 1px solid var(--color-border);
+}
+
+.form-actions .btn {
+    flex: 1;
+    justify-content: center;
+}
+
+/* --------------------------------------------------------------------------
+   7. FORM ERRORS (لو Django بيعرض أخطاء)
+   -------------------------------------------------------------------------- */
+.errorlist {
+    list-style: none;
+    margin: var(--space-1) 0 0;
+    padding: 0;
+    color: var(--color-danger);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-medium);
+}
+
+.errorlist li {
+    padding: var(--space-1) 0;
+}
+
+.field.has-error input,
+.field.has-error select,
+.field.has-error textarea {
+    border-color: var(--color-danger);
+    background: var(--color-danger-surface);
+}
+
+/* --------------------------------------------------------------------------
+   8. HELP TEXT
+   -------------------------------------------------------------------------- */
+.helptext {
+    display: block;
+    margin-block-start: var(--space-1);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+    line-height: var(--line-height-normal);
+}
+
+/* --------------------------------------------------------------------------
+   9. AUTH FORMS (login, signup, password reset)
+   -------------------------------------------------------------------------- */
+.auth-wrap {
+    max-inline-size: 460px;
+    margin: var(--space-8) auto;
+}
+
+.auth-wrap .card {
+    padding: var(--space-6);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+}
+
+.auth-head {
+    margin-block-end: var(--space-6);
+    text-align: center;
+}
+
+.auth-head h1 {
+    color: var(--color-primary);
+    font-size: var(--font-size-xl);
+    margin: 0 0 var(--space-2);
+}
+
+.auth-head p {
+    margin: var(--space-1) 0;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+}
+
+.auth-links {
+    margin-block-start: var(--space-4);
+    padding-block-start: var(--space-4);
+    border-top: 1px solid var(--color-border);
+    text-align: center;
+    font-size: var(--font-size-sm);
+}
+
+.auth-links p {
+    margin: var(--space-1) 0;
+}
+
+.auth-links a {
+    color: var(--color-primary);
+    font-weight: var(--font-weight-semibold);
+    text-decoration: none;
+}
+.auth-links a:hover {
+    text-decoration: underline;
+}
+
+.auth-actions {
+    margin-block-start: var(--space-4);
+}
+
+.auth-actions .btn {
+    inline-size: 100%;
+    justify-content: center;
+}
+
+.auth-icon {
+    display: flex;
+    justify-content: center;
+    margin-block-end: var(--space-3);
+    color: var(--color-primary);
+}
+
+.auth-social {
+    display: grid;
+    gap: var(--space-2);
+    margin-block-start: var(--space-4);
+}
+
+.google-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    inline-size: 100%;
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-surface);
+    color: var(--color-text-primary);
+    border: 1.5px solid var(--color-border);
+    border-radius: var(--radius-md);
+    font-weight: var(--font-weight-semibold);
+    font-size: var(--font-size-sm);
+    text-decoration: none;
+    transition: all var(--transition-fast);
+}
+.google-btn:hover {
+    background: var(--color-background);
+    border-color: var(--color-border-strong);
+    text-decoration: none;
+}
+
+.divider {
+    text-align: center;
+    color: var(--color-text-muted);
+    margin: var(--space-4) 0;
+    position: relative;
+    font-size: var(--font-size-xs);
+}
+
+.divider::before,
+.divider::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    inline-size: calc(50% - 40px);
+    block-size: 1px;
+    background: var(--color-border);
+}
+.divider::before { inset-inline-start: 0; }
+.divider::after { inset-inline-end: 0; }
+
+/* --------------------------------------------------------------------------
+   10. RESPONSIVE
+   -------------------------------------------------------------------------- */
+@media (max-width: 760px) {
+    .form-narrow .card,
+    .auth-wrap .card {
+        padding: var(--space-4);
+    }
+
+    .form-title {
+        font-size: var(--font-size-lg);
+    }
+
+    .form-actions {
+        flex-direction: column;
+    }
+
+    .form-actions .btn {
+        inline-size: 100%;
+    }
+
+    .checkbox-row {
+        padding: var(--space-3);
+    }
+
+    .field {
+        margin-block-end: var(--space-3);
+    }
+}
+
+@media (max-width: 480px) {
+    .form-narrow .card,
+    .auth-wrap .card {
+        padding: var(--space-3);
+        border-radius: var(--radius-md);
+    }
+
+    .form-title {
+        font-size: var(--font-size-base);
+    }
+
+    .form-subtitle {
+        font-size: var(--font-size-xs);
+    }
+}
+
+/* ==========================================================================
+   Cart — تحسينات إضافية (Task 3.6)
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. CART LAYOUT
+   -------------------------------------------------------------------------- */
+.cart-layout {
+    display: grid;
+    gap: var(--space-6);
+    align-items: start;
+}
+
+.cart-items {
+    display: grid;
+    gap: var(--space-6);
+}
+
+/* --------------------------------------------------------------------------
+   2. CART GROUP
+   -------------------------------------------------------------------------- */
+.cart-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.cart-group-title {
+    margin: 0;
+    padding-block-end: var(--space-2);
+    font-size: var(--font-size-lg);
+    color: var(--color-primary);
+    border-bottom: 2px solid var(--color-border);
+}
+
+/* --------------------------------------------------------------------------
+   3. CART ITEM
+   -------------------------------------------------------------------------- */
+.cart-item {
+    display: grid;
+    grid-template-columns: 96px 1fr;
+    gap: var(--space-4);
+    padding: var(--space-4);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    transition: box-shadow var(--transition-fast),
+                border-color var(--transition-fast);
+}
+
+.cart-item:hover {
+    box-shadow: var(--shadow-md);
+    border-color: var(--color-primary-light);
+}
+
+.cart-item-media {
+    inline-size: 96px;
+    block-size: 96px;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    background: var(--color-background);
+    display: block;
+    flex-shrink: 0;
+}
+
+.cart-item-media img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform var(--transition-base);
+}
+
+.cart-item:hover .cart-item-media img {
+    transform: scale(1.05);
+}
+
+.cart-item-info {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-inline-size: 0;
+}
+
+.cart-item-info h3 {
+    margin: 0;
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-tight);
+}
+
+.cart-item-info h3 a {
+    color: var(--color-text-primary);
+    text-decoration: none;
+    transition: color var(--transition-fast);
+}
+.cart-item-info h3 a:hover {
+    color: var(--color-primary);
+    text-decoration: none;
+}
+
+.cart-item-info .muted {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+}
+
+.cart-item-unit {
+    display: block;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    font-weight: var(--font-weight-medium);
+}
+
+/* --------------------------------------------------------------------------
+   4. CART ITEM ACTIONS
+   -------------------------------------------------------------------------- */
+.cart-item-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    padding-block-start: var(--space-3);
+    border-top: 1px solid var(--color-border);
+}
+
+.cart-item-actions form {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    flex-wrap: wrap;
+}
+
+.cart-item-actions input[type="number"] {
+    max-inline-size: 100px;
+    margin: 0;
+    text-align: center;
+    font-weight: var(--font-weight-semibold);
+}
+
+.cart-item-actions .btn.sm {
+    white-space: nowrap;
+}
+
+.cart-item-total {
+    font-weight: var(--font-weight-bold);
+    color: var(--color-primary);
+    font-size: var(--font-size-md);
+    margin-inline-start: auto;
+    padding-inline: var(--space-3);
+}
+
+/* --------------------------------------------------------------------------
+   5. CART STOCK WARNING
+   -------------------------------------------------------------------------- */
+.cart-stock-warning {
+    margin-block-start: var(--space-2);
+    padding: var(--space-3);
+    background: var(--color-warning-surface);
+    color: var(--color-warning);
+    border: 1px solid #ead9a8;
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-xs);
+    line-height: var(--line-height-normal);
+}
+
+.cart-stock-warning strong {
+    display: block;
+    margin-block-end: var(--space-1);
+}
+
+/* --------------------------------------------------------------------------
+   6. CART UNAVAILABLE
+   -------------------------------------------------------------------------- */
+.cart-unavailable {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.cart-unavailable li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-danger-surface);
+    border: 1px solid #f5c6c2;
+    border-radius: var(--radius-md);
+    color: var(--color-text-primary);
+    font-size: var(--font-size-sm);
+}
+
+/* --------------------------------------------------------------------------
+   7. CART SUMMARY
+   -------------------------------------------------------------------------- */
+.cart-summary.card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-6);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+}
+
+.cart-summary h2 {
+    margin: 0;
+    padding-block-end: var(--space-3);
+    font-size: var(--font-size-lg);
+    color: var(--color-primary);
+    border-bottom: 2px solid var(--color-border);
+}
+
+.cart-summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+    padding-block: var(--space-2);
+    font-size: var(--font-size-base);
+}
+
+.cart-summary-row strong {
+    color: var(--color-primary);
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-bold);
+}
+
+.cart-summary-cta {
+    margin: 0;
+    padding-block-start: var(--space-3);
+    border-top: 1px solid var(--color-border);
+}
+
+.cart-summary-cta .btn.block {
+    inline-size: 100%;
+    padding: var(--space-4);
+    font-size: var(--font-size-base);
+}
+
+.cart-summary-cta .muted {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+    padding: var(--space-3);
+    background: var(--color-background);
+    border-radius: var(--radius-md);
+    text-align: center;
+}
+
+/* --------------------------------------------------------------------------
+   8. CART EMPTY
+   -------------------------------------------------------------------------- */
+.cart-empty {
+    text-align: center;
+    padding: var(--space-12) var(--space-6);
+}
+
+.cart-empty h2 {
+    margin: 0 0 var(--space-2);
+    color: var(--color-primary);
+}
+
+.cart-empty p {
+    margin: var(--space-2) 0;
+    color: var(--color-text-secondary);
+}
+
+.cart-empty .btn {
+    margin-block-start: var(--space-4);
+}
+
+/* --------------------------------------------------------------------------
+   9. RESPONSIVE
+   -------------------------------------------------------------------------- */
+@media (min-width: 1024px) {
+    .cart-layout {
+        grid-template-columns: 1fr 360px;
+    }
+
+    .cart-summary.card {
+        position: sticky;
+        top: 100px;
+    }
+
+    .cart-item {
+        grid-template-columns: 96px 1fr auto;
+        align-items: start;
+    }
+
+    .cart-item-actions {
+        grid-column: auto;
+        flex-direction: column;
+        align-items: stretch;
+        padding-block-start: 0;
+        border-top: none;
+        border-inline-start: 1px solid var(--color-border);
+        padding-inline-start: var(--space-4);
+    }
+
+    .cart-item-actions form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .cart-item-total {
+        margin-inline-start: 0;
+        padding: 0;
+        text-align: center;
+        font-size: var(--font-size-lg);
+    }
+}
+
+@media (max-width: 760px) {
+    .cart-item {
+        grid-template-columns: 80px 1fr;
+        padding: var(--space-3);
+    }
+
+    .cart-item-media {
+        inline-size: 80px;
+        block-size: 80px;
+    }
+
+    .cart-item-actions {
+        gap: var(--space-2);
+    }
+
+    .cart-item-actions form {
+        flex: 1 1 100%;
+    }
+
+    .cart-item-actions input[type="number"] {
+        flex: 1;
+        max-inline-size: none;
+    }
+
+    .cart-item-total {
+        inline-size: 100%;
+        text-align: start;
+        margin-block-start: var(--space-2);
+    }
+
+    .cart-summary.card {
+        padding: var(--space-4);
+    }
+}
+
+@media (max-width: 480px) {
+    .cart-item {
+        grid-template-columns: 64px 1fr;
+        gap: var(--space-3);
+    }
+
+    .cart-item-media {
+        inline-size: 64px;
+        block-size: 64px;
+    }
+
+    .cart-item-info h3 {
+        font-size: var(--font-size-sm);
+    }
+
+    .cart-group-title {
+        font-size: var(--font-size-base);
+    }
+
+    .cart-summary h2 {
+        font-size: var(--font-size-base);
+    }
+
+    .cart-item-total {
+        font-size: var(--font-size-base);
+    }
+}
+
+/* ==========================================================================
+   Checkout — تحسينات إضافية (Task 3.7)
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. CHECKOUT WRAP
+   -------------------------------------------------------------------------- */
+.checkout-wrap {
+    max-inline-size: 880px;
+    margin-inline: auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+}
+
+.checkout-wrap > h1 {
+    margin: 0;
+    text-align: center;
+    color: var(--color-primary);
+    font-size: var(--font-size-2xl);
+    padding-block-end: var(--space-3);
+    position: relative;
+}
+
+.checkout-wrap > h1::after {
+    content: "";
+    position: absolute;
+    inset-inline-start: 50%;
+    bottom: 0;
+    transform: translateX(50%);
+    inline-size: 80px;
+    block-size: 3px;
+    background: var(--color-accent);
+    border-radius: var(--radius-sm);
+}
+
+/* --------------------------------------------------------------------------
+   2. CHECKOUT SECTION
+   -------------------------------------------------------------------------- */
+.checkout-section.card {
+    padding: var(--space-6);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+}
+
+.checkout-section h2 {
+    margin: 0 0 var(--space-4);
+    padding-block-end: var(--space-3);
+    font-size: var(--font-size-lg);
+    color: var(--color-primary);
+    border-bottom: 2px solid var(--color-border);
+    position: relative;
+    padding-inline-start: var(--space-3);
+}
+
+.checkout-section h2::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0;
+    top: 0;
+    inline-size: 4px;
+    block-size: 24px;
+    background: var(--color-accent);
+    border-radius: var(--radius-sm);
+}
+
+/* --------------------------------------------------------------------------
+   3. CHECKOUT TABLE
+   -------------------------------------------------------------------------- */
+.checkout-table {
+    margin: 0;
+    box-shadow: none;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    font-size: var(--font-size-sm);
+}
+
+.checkout-table th {
+    background: var(--color-background);
+    color: var(--color-primary);
+    font-weight: var(--font-weight-bold);
+    font-size: var(--font-size-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: var(--space-3) var(--space-4);
+    border-bottom: 2px solid var(--color-border);
+    white-space: nowrap;
+}
+
+.checkout-table td {
+    padding: var(--space-3) var(--space-4);
+    vertical-align: middle;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.checkout-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.checkout-table tbody tr:hover {
+    background: var(--color-background);
+}
+
+.checkout-table td.price {
+    color: var(--color-accent);
+    font-weight: var(--font-weight-bold);
+    font-size: var(--font-size-base);
+    white-space: nowrap;
+}
+
+.checkout-item-variant {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+    margin-block-start: var(--space-1);
+}
+
+/* --------------------------------------------------------------------------
+   4. CHECKOUT SUMMARY TOTAL
+   -------------------------------------------------------------------------- */
+.checkout-summary-total {
+    margin: var(--space-4) 0 0;
+    padding: var(--space-4);
+    background: var(--color-background);
+    border-radius: var(--radius-md);
+    text-align: end;
+    font-size: var(--font-size-base);
+    color: var(--color-text-secondary);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+.checkout-summary-total strong {
+    color: var(--color-primary);
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-bold);
+}
+
+/* --------------------------------------------------------------------------
+   5. CHECKOUT EMPTY
+   -------------------------------------------------------------------------- */
+.checkout-empty {
+    text-align: center;
+    padding: var(--space-8) var(--space-4);
+    background: var(--color-background);
+    border-radius: var(--radius-md);
+    border: 2px dashed var(--color-border);
+}
+
+.checkout-empty p {
+    margin: var(--space-2) 0;
+    color: var(--color-text-secondary);
+}
+
+.checkout-empty .btn {
+    margin-block-start: var(--space-3);
+}
+
+/* --------------------------------------------------------------------------
+   6. CHECKOUT UNAVAILABLE
+   -------------------------------------------------------------------------- */
+.checkout-unavailable {
+    margin-block-start: var(--space-4);
+    padding: var(--space-4);
+    background: var(--color-warning-surface);
+    color: var(--color-warning);
+    border: 1px solid #ead9a8;
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-sm);
+}
+
+.checkout-unavailable strong {
+    display: block;
+    margin-block-end: var(--space-2);
+    font-size: var(--font-size-base);
+}
+
+.checkout-unavailable-list {
+    margin: var(--space-2) 0;
+    padding-inline-start: var(--space-5);
+    list-style: disc;
+}
+
+.checkout-unavailable-list li {
+    margin-block: var(--space-1);
+    color: var(--color-text-primary);
+}
+
+/* --------------------------------------------------------------------------
+   7. CHECKOUT PAYMENT
+   -------------------------------------------------------------------------- */
+.checkout-payment {
+    background: var(--color-success-surface);
+    border: 1px solid #b7d8c6;
+    border-radius: var(--radius-md);
+    padding: var(--space-4);
+    margin: var(--space-4) 0;
+}
+
+.checkout-payment p {
+    margin: 0;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-primary);
+}
+
+.checkout-payment p:first-child {
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-success);
+    margin-block-end: var(--space-2);
+}
+
+.checkout-payment p.muted {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-xs);
+    line-height: var(--line-height-relaxed);
+}
+
+/* --------------------------------------------------------------------------
+   8. CHECKOUT BACK
+   -------------------------------------------------------------------------- */
+.checkout-back {
+    margin: 0;
+    padding-block-start: var(--space-4);
+    border-top: 1px solid var(--color-border);
+    text-align: center;
+}
+
+.checkout-back .btn {
+    display: inline-flex;
+    min-inline-size: 220px;
+}
+
+/* --------------------------------------------------------------------------
+   9. CHECKOUT CTA (زر تأكيد الطلب)
+   -------------------------------------------------------------------------- */
+.checkout-section form > .btn.block {
+    margin-block-start: var(--space-4);
+    padding: var(--space-4) var(--space-6);
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-bold);
+    box-shadow: var(--shadow-md);
+}
+
+.checkout-section form > .btn.block:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    background: var(--color-text-muted);
+}
+
+.checkout-section form > .btn.block:not(:disabled):hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-lg);
+}
+
+/* --------------------------------------------------------------------------
+   10. RESPONSIVE
+   -------------------------------------------------------------------------- */
+@media (max-width: 760px) {
+    .checkout-wrap {
+        gap: var(--space-4);
+    }
+
+    .checkout-wrap > h1 {
+        font-size: var(--font-size-xl);
+    }
+
+    .checkout-section.card {
+        padding: var(--space-4);
+    }
+
+    .checkout-section h2 {
+        font-size: var(--font-size-base);
+    }
+
+    .checkout-table {
+        font-size: var(--font-size-xs);
+    }
+
+    .checkout-table th,
+    .checkout-table td {
+        padding: var(--space-2) var(--space-3);
+    }
+
+    .checkout-summary-total {
+        flex-direction: column;
+        align-items: flex-start;
+        text-align: start;
+    }
+
+    .checkout-summary-total strong {
+        font-size: var(--font-size-lg);
+        inline-size: 100%;
+        text-align: end;
+    }
+
+    .checkout-back .btn {
+        inline-size: 100%;
+        min-inline-size: 0;
+    }
+
+    .checkout-section form > .btn.block {
+        padding: var(--space-3) var(--space-4);
+    }
+}
+
+@media (max-width: 480px) {
+    .checkout-wrap > h1 {
+        font-size: var(--font-size-lg);
+    }
+
+    .checkout-section.card {
+        padding: var(--space-3);
+    }
+
+    .checkout-payment {
+        padding: var(--space-3);
+    }
+}
+/* ==========================================================================
+   Orders — تحسينات إضافية (Task 3.8)
+   يغطي: order_detail, customer_order_list, management_order_list
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. ORDER STATUS — badge بخلفية فاتحة (بدل نص ملون)
+   -------------------------------------------------------------------------- */
+.order-status {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-1) var(--space-3);
+    border-radius: 999px;
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+    white-space: nowrap;
+    background: var(--color-background);
+    color: var(--color-text-secondary);
+    border: 1px solid var(--color-border);
+}
+
+.order-status[data-status="pending_confirmation"] {
+    background: var(--color-warning-surface);
+    color: var(--color-warning);
+    border-color: #ead9a8;
+}
+
+.order-status[data-status="confirmed"] {
+    background: var(--color-info-surface);
+    color: var(--color-info);
+    border-color: #b9d0e8;
+}
+
+.order-status[data-status="out_for_delivery"] {
+    background: var(--color-primary);
+    color: #fff;
+    border-color: var(--color-primary);
+}
+
+.order-status[data-status="completed"] {
+    background: var(--color-success-surface);
+    color: var(--color-success);
+    border-color: #b7d8c6;
+}
+
+.order-status[data-status="cancelled"] {
+    background: var(--color-danger-surface);
+    color: var(--color-danger);
+    border-color: #f5c6c2;
+}
+
+/* --------------------------------------------------------------------------
+   2. ORDER DETAIL
+   -------------------------------------------------------------------------- */
+.order-detail {
+    display: grid;
+    gap: var(--space-6);
+    margin-block-end: var(--space-6);
+}
+
+.order-section.card {
+    padding: var(--space-6);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+}
+
+.order-section h2 {
+    margin: 0 0 var(--space-3);
+    color: var(--color-primary);
+    font-size: var(--font-size-lg);
+    padding-block-end: var(--space-2);
+    border-bottom: 2px solid var(--color-border);
+}
+
+.order-section h3 {
+    margin: var(--space-4) 0 var(--space-2);
+    color: var(--color-text-primary);
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-bold);
+}
+
+.order-section p {
+    margin: var(--space-2) 0;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+    line-height: var(--line-height-relaxed);
+}
+
+.order-section p.muted {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+}
+
+/* --------------------------------------------------------------------------
+   3. ORDER META (رقم الطلب + الحالة + التاريخ)
+   -------------------------------------------------------------------------- */
+.order-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    padding-block-end: var(--space-3);
+    margin-block-end: var(--space-3);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.order-meta h2 {
+    margin: 0;
+    padding: 0;
+    border: none;
+    font-size: var(--font-size-xl);
+    color: var(--color-primary);
+    font-weight: var(--font-weight-bold);
+}
+
+.order-meta .muted {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+    margin-inline-start: auto;
+}
+
+/* --------------------------------------------------------------------------
+   4. ORDER TABLE (في order_detail)
+   -------------------------------------------------------------------------- */
+.order-section .table-wrap {
+    margin-block: var(--space-4);
+}
+
+.order-section .order-table {
+    font-size: var(--font-size-sm);
+}
+
+.order-section .order-table th {
+    background: var(--color-background);
+    color: var(--color-primary);
+    font-size: var(--font-size-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* --------------------------------------------------------------------------
+   5. ORDER TOTAL
+   -------------------------------------------------------------------------- */
+.order-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: var(--space-4) 0;
+    padding: var(--space-4);
+    background: var(--color-background);
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-base);
+    color: var(--color-text-secondary);
+}
+
+.order-total strong {
+    color: var(--color-primary);
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-bold);
+}
+
+/* --------------------------------------------------------------------------
+   6. ORDER TIMELINE
+   -------------------------------------------------------------------------- */
+.order-timeline {
+    list-style: none;
+    margin: var(--space-3) 0 0;
+    padding: 0;
+    position: relative;
+}
+
+.order-timeline li {
+    position: relative;
+    padding-inline-start: var(--space-6);
+    padding-block: var(--space-3);
+    border-inline-start: 3px solid var(--color-border);
+    margin-inline-start: var(--space-2);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+}
+
+.order-timeline li:first-child {
+    border-inline-start-color: var(--color-primary);
+}
+
+.order-timeline li::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: calc(-1 * var(--space-2) - 3px);
+    top: var(--space-4);
+    inline-size: 13px;
+    block-size: 13px;
+    border-radius: 50%;
+    background: var(--color-surface);
+    border: 2px solid var(--color-border);
+}
+
+.order-timeline li:first-child::before {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 4px rgba(45, 106, 79, 0.15);
+}
+
+.order-timeline li strong {
+    display: block;
+    color: var(--color-text-primary);
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-semibold);
+    margin-block-end: var(--space-1);
+}
+
+.order-timeline li .muted {
+    display: block;
+    margin-block-start: var(--space-1);
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+    font-style: italic;
+}
+
+/* --------------------------------------------------------------------------
+   7. ORDER ACTIONS (إلغاء / تحديث الحالة)
+   -------------------------------------------------------------------------- */
+.order-section form {
+    margin-block: var(--space-3);
+}
+
+.order-section form .btn {
+    margin-block-start: var(--space-3);
+}
+
+.order-section form p .btn {
+    margin-inline-start: var(--space-2);
+    vertical-align: middle;
+}
+
+.order-section form p.muted {
+    padding: var(--space-3);
+    background: var(--color-warning-surface);
+    border: 1px solid #ead9a8;
+    border-radius: var(--radius-md);
+    color: var(--color-warning);
+}
+
+/* --------------------------------------------------------------------------
+   8. ORDER BACK
+   -------------------------------------------------------------------------- */
+.order-back {
+    margin-block-start: var(--space-6);
+    padding-block-start: var(--space-4);
+    border-top: 1px solid var(--color-border);
+    text-align: center;
+}
+
+.order-back .btn {
+    display: inline-flex;
+    min-inline-size: 220px;
+}
+
+/* --------------------------------------------------------------------------
+   9. RESPONSIVE
+   -------------------------------------------------------------------------- */
+@media (max-width: 760px) {
+    .order-section.card {
+        padding: var(--space-4);
+    }
+
+    .order-meta {
+        gap: var(--space-2);
+    }
+
+    .order-meta h2 {
+        font-size: var(--font-size-lg);
+    }
+
+    .order-meta .muted {
+        inline-size: 100%;
+        margin-inline-start: 0;
+        font-size: var(--font-size-xs);
+    }
+
+    .order-total {
+        flex-direction: column;
+        align-items: flex-start;
+        text-align: start;
+    }
+
+    .order-total strong {
+        inline-size: 100%;
+        text-align: end;
+        font-size: var(--font-size-lg);
+    }
+
+    .order-timeline li {
+        padding-inline-start: var(--space-4);
+    }
+
+    .order-back .btn {
+        inline-size: 100%;
+        min-inline-size: 0;
+    }
+}
+
+@media (max-width: 480px) {
+    .order-section.card {
+        padding: var(--space-3);
+    }
+
+    .order-section h2 {
+        font-size: var(--font-size-base);
+    }
+
+    .order-timeline li strong {
+        font-size: var(--font-size-sm);
+    }
+
+    .order-status {
+        font-size: 0.7rem;
+        padding: 2px var(--space-2);
+    }
+}
+/* ==========================================================================
+   Reports / Dashboard — تحسينات إضافية (Task 3.9)
+   يغطي: reports/dashboard, manage_dashboard, commissions/dashboard
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. FILTER BAR (فلتر التاريخ في التقارير)
+   -------------------------------------------------------------------------- */
+.filter-bar.card {
+    padding: var(--space-4);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: var(--space-4);
+    align-items: end;
+    margin-block: 0 var(--space-6);
+}
+
+.filter-bar.card.section {
+    margin-block: 0 var(--space-6);
+}
+
+.filter-bar .field {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.filter-bar .field label {
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-secondary);
+    margin-block-end: var(--space-1);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.filter-bar .field input,
+.filter-bar .field select {
+    margin: 0;
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--font-size-sm);
+}
+
+.filter-bar .form-actions {
+    margin: 0;
+    padding: 0;
+    border: none;
+    display: flex;
+    gap: var(--space-2);
+    align-items: end;
+    grid-column: 1 / -1;
+}
+
+.filter-bar .form-actions .btn {
+    inline-size: 100%;
+    justify-content: center;
+    padding: var(--space-3);
+    font-size: var(--font-size-sm);
+}
+
+/* --------------------------------------------------------------------------
+   2. REPORT SECTION (كل قسم تقرير)
+   -------------------------------------------------------------------------- */
+.report-section,
+.order-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.report-section .section-head,
+.order-section .section-head {
+    margin: 0;
+    padding-block-end: var(--space-3);
+    border-bottom: 2px solid var(--color-border);
+}
+
+.report-section .section-head h2,
+.order-section .section-head h2 {
+    margin: 0;
+    color: var(--color-primary);
+    font-size: var(--font-size-lg);
+    padding-inline-start: var(--space-3);
+    position: relative;
+}
+
+.report-section .section-head h2::before,
+.order-section .section-head h2::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    inline-size: 4px;
+    block-size: 70%;
+    background: var(--color-accent);
+    border-radius: var(--radius-sm);
+}
+
+/* --------------------------------------------------------------------------
+   3. REPORT TABLE (جداول المؤشرات)
+   -------------------------------------------------------------------------- */
+.report-section .order-table,
+.order-section .order-table {
+    margin: 0;
+    font-size: var(--font-size-sm);
+}
+
+.report-section .order-table th,
+.order-section .order-table th {
+    background: var(--color-background);
+    color: var(--color-primary);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-bold);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: var(--space-3) var(--space-4);
+    border-bottom: 2px solid var(--color-border);
+}
+
+.report-section .order-table td,
+.order-section .order-table td {
+    padding: var(--space-3) var(--space-4);
+    border-bottom: 1px solid var(--color-border);
+    font-size: var(--font-size-sm);
+}
+
+.report-section .order-table tbody tr:hover,
+.order-section .order-table tbody tr:hover {
+    background: var(--color-background);
+}
+
+.report-section .order-table tbody tr:last-child td,
+.order-section .order-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* إبراز الصف الأخير (الربح) */
+.order-section .order-table tbody tr:last-child {
+    background: var(--color-success-surface);
+}
+
+.order-section .order-table tbody tr:last-child td {
+    font-weight: var(--font-weight-bold);
+    color: var(--color-success);
+    font-size: var(--font-size-base);
+}
+
+/* --------------------------------------------------------------------------
+   4. REPORT NOTE (ملاحظات أسفل الجدول)
+   -------------------------------------------------------------------------- */
+.order-section .muted {
+    margin: var(--space-3) 0 0;
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-background);
+    border-inline-start: 3px solid var(--color-info);
+    border-radius: var(--radius-sm);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-xs);
+    line-height: var(--line-height-relaxed);
+}
+
+/* --------------------------------------------------------------------------
+   5. DASHBOARD CARDS (لوحة الإدارة — manage_dashboard)
+   -------------------------------------------------------------------------- */
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: var(--space-4);
+    margin-block: var(--space-6);
+}
+
+.dashboard-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-6);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    text-decoration: none;
+    color: inherit;
+    transition: transform var(--transition-base),
+                box-shadow var(--transition-base),
+                border-color var(--transition-base);
+}
+
+.dashboard-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--color-primary-light);
+    text-decoration: none;
+}
+
+.dashboard-card-icon {
+    inline-size: 48px;
+    block-size: 48px;
+    border-radius: var(--radius-md);
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 100%);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--font-size-lg);
+    margin-block-end: var(--space-2);
+}
+
+.dashboard-card h3 {
+    margin: 0;
+    color: var(--color-primary);
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-bold);
+}
+
+.dashboard-card p {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+    line-height: var(--line-height-normal);
+}
+
+/* --------------------------------------------------------------------------
+   6. STATS GRID (كروت إحصائيات — reports)
+   -------------------------------------------------------------------------- */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: var(--space-4);
+    margin-block: var(--space-6);
+}
+
+.stat-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-4) var(--space-6);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    text-align: center;
+}
+
+.stat-card-value {
+    font-size: var(--font-size-2xl);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-primary);
+    line-height: 1;
+}
+
+.stat-card-label {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: var(--font-weight-medium);
+}
+
+/* --------------------------------------------------------------------------
+   7. RESPONSIVE
+   -------------------------------------------------------------------------- */
+@media (max-width: 760px) {
+    .filter-bar.card {
+        grid-template-columns: 1fr;
+        padding: var(--space-3);
+    }
+
+    .filter-bar .form-actions {
+        grid-column: 1 / -1;
+    }
+
+    .report-section .order-table,
+    .order-section .order-table {
+        font-size: var(--font-size-xs);
+    }
+
+    .report-section .order-table th,
+    .order-section .order-table th,
+    .report-section .order-table td,
+    .order-section .order-table td {
+        padding: var(--space-2) var(--space-3);
+    }
+
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .stats-grid {
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    }
+
+    .stat-card {
+        padding: var(--space-3) var(--space-4);
+    }
+
+    .stat-card-value {
+        font-size: var(--font-size-xl);
+    }
+}
+
+@media (max-width: 480px) {
+    .filter-bar.card {
+        padding: var(--space-2);
+    }
+
+    .report-section .order-table,
+    .order-section .order-table {
+        font-size: 0.7rem;
+    }
+
+    .report-section .order-table th,
+    .order-section .order-table th {
+        font-size: 0.65rem;
+    }
+}
+
+/* ==========================================================================
+   Auth Pages — تحسينات إضافية (Task 3.10)
+   يغطي: login, signup, password reset (account app + accounts app)
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. AUTH WRAP — تحسين
+   -------------------------------------------------------------------------- */
+.auth-wrap {
+    max-inline-size: 480px;
+    margin: var(--space-12) auto var(--space-8);
+    padding-inline: var(--space-4);
+}
+
+.auth-wrap .card {
+    padding: var(--space-8) var(--space-6);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-lg);
+}
+
+/* --------------------------------------------------------------------------
+   2. AUTH HEAD — تحسين
+   -------------------------------------------------------------------------- */
+.auth-head {
+    margin-block-end: var(--space-6);
+    text-align: center;
+    padding-block-end: var(--space-4);
+    border-bottom: 2px solid var(--color-border);
+}
+
+.auth-head h1 {
+    color: var(--color-primary);
+    font-size: var(--font-size-2xl);
+    margin: 0 0 var(--space-2);
+    font-weight: var(--font-weight-bold);
+}
+
+.auth-head p.muted {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+}
+
+/* --------------------------------------------------------------------------
+   3. AUTH FORM — الحقول
+   -------------------------------------------------------------------------- */
+.auth-wrap form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.auth-wrap .field {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.auth-wrap .field label {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-primary);
+    margin-block-end: var(--space-2);
+}
+
+.auth-wrap .field input {
+    inline-size: 100%;
+    padding: var(--space-3) var(--space-4);
+    font-size: var(--font-size-base);
+}
+
+/* أخطاء الحقل */
+.auth-wrap .field .alert {
+    margin-block-start: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    background: var(--color-danger-surface);
+    color: var(--color-danger);
+    border: 1px solid #f5c6c2;
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-xs);
+    line-height: var(--line-height-normal);
+}
+
+/* Help text */
+.auth-wrap small.muted,
+.auth-wrap .helptext {
+    display: block;
+    margin-block-start: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    background: var(--color-info-surface);
+    border-inline-start: 3px solid var(--color-info);
+    border-radius: var(--radius-sm);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-xs);
+    line-height: var(--line-height-normal);
+}
+
+/* --------------------------------------------------------------------------
+   4. AUTH ACTIONS — زر الدخول/التسجيل
+   -------------------------------------------------------------------------- */
+.auth-actions {
+    margin-block-start: var(--space-4);
+}
+
+.auth-actions .btn.block {
+    inline-size: 100%;
+    padding: var(--space-4);
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-bold);
+    box-shadow: var(--shadow-md);
+}
+
+.auth-actions .btn.block:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-lg);
+}
+
+/* --------------------------------------------------------------------------
+   5. AUTH LINKS — روابط أسفل النموذج
+   -------------------------------------------------------------------------- */
+.auth-links {
+    margin-block-start: var(--space-5);
+    padding-block-start: var(--space-4);
+    border-top: 1px solid var(--color-border);
+    text-align: center;
+    font-size: var(--font-size-sm);
+}
+
+.auth-links p {
+    margin: var(--space-2) 0;
+    color: var(--color-text-secondary);
+}
+
+.auth-links a {
+    color: var(--color-primary);
+    font-weight: var(--font-weight-semibold);
+    text-decoration: none;
+    transition: color var(--transition-fast);
+}
+.auth-links a:hover {
+    color: var(--color-primary-hover);
+    text-decoration: underline;
+}
+
+/* --------------------------------------------------------------------------
+   6. DIVIDER — "أو"
+   -------------------------------------------------------------------------- */
+.auth-wrap .divider {
+    position: relative;
+    margin: var(--space-5) 0 var(--space-4);
+    text-align: center;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-medium);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.auth-wrap .divider::before,
+.auth-wrap .divider::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    inline-size: calc(50% - var(--space-6));
+    block-size: 1px;
+    background: var(--color-border);
+}
+.auth-wrap .divider::before { inset-inline-start: 0; }
+.auth-wrap .divider::after { inset-inline-end: 0; }
+
+/* --------------------------------------------------------------------------
+   7. AUTH SOCIAL — أزرار Google وغيرها
+   -------------------------------------------------------------------------- */
+.auth-social {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.auth-social .google-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    inline-size: 100%;
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-surface);
+    color: var(--color-text-primary);
+    border: 1.5px solid var(--color-border);
+    border-radius: var(--radius-md);
+    font-weight: var(--font-weight-semibold);
+    font-size: var(--font-size-sm);
+    text-decoration: none;
+    transition: all var(--transition-fast);
+    box-shadow: var(--shadow-sm);
+}
+
+.auth-social .google-btn:hover {
+    background: var(--color-background);
+    border-color: var(--color-primary-light);
+    color: var(--color-primary);
+    text-decoration: none;
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+}
+
+/* --------------------------------------------------------------------------
+   8. AUTH ICON (لو موجود)
+   -------------------------------------------------------------------------- */
+.auth-icon {
+    display: flex;
+    justify-content: center;
+    margin-block-end: var(--space-3);
+    color: var(--color-primary);
+}
+
+/* --------------------------------------------------------------------------
+   9. RESPONSIVE
+   -------------------------------------------------------------------------- */
+@media (max-width: 760px) {
+    .auth-wrap {
+        margin: var(--space-6) auto var(--space-4);
+        padding-inline: var(--space-3);
+    }
+
+    .auth-wrap .card {
+        padding: var(--space-6) var(--space-4);
+        border-radius: var(--radius-lg);
+    }
+
+    .auth-head h1 {
+        font-size: var(--font-size-xl);
+    }
+
+    .auth-actions .btn.block {
+        padding: var(--space-3);
+    }
+}
+
+@media (max-width: 480px) {
+    .auth-wrap .card {
+        padding: var(--space-4) var(--space-3);
+    }
+
+    .auth-head h1 {
+        font-size: var(--font-size-lg);
+    }
+
+    .auth-head p.muted {
+        font-size: var(--font-size-xs);
+    }
+}
+
+
+/* ==========================================================================
+   Auth Polish — تحسينات إضافية (Task 3.11)
+   يغطي: accounts app (register, login, password_reset_*), account app
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. NON-FIELD ERRORS (أخطاء النموذج العامة)
+   -------------------------------------------------------------------------- */
+.auth-wrap .errorlist,
+.auth-wrap ul.errorlist {
+    list-style: none;
+    margin: 0 0 var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-danger-surface);
+    border: 1px solid #f5c6c2;
+    border-radius: var(--radius-md);
+    color: var(--color-danger);
+    font-size: var(--font-size-sm);
+    line-height: var(--line-height-normal);
+}
+
+.auth-wrap .errorlist li {
+    padding: var(--space-1) 0;
+    font-weight: var(--font-weight-medium);
+}
+
+.auth-wrap .errorlist li::before {
+    content: "⚠ ";
+    margin-inline-end: var(--space-1);
+}
+
+/* --------------------------------------------------------------------------
+   2. AUTH FORM — تحسين الـ spacing
+   -------------------------------------------------------------------------- */
+.auth-wrap form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+/* --------------------------------------------------------------------------
+   3. AUTH FORM — الحقول من Django ({{ field }})
+   -------------------------------------------------------------------------- */
+.auth-wrap input[type="text"],
+.auth-wrap input[type="email"],
+.auth-wrap input[type="password"],
+.auth-wrap input[type="tel"],
+.auth-wrap input[type="url"],
+.auth-wrap input[type="number"],
+.auth-wrap select,
+.auth-wrap textarea {
+    inline-size: 100%;
+    padding: var(--space-3) var(--space-4);
+    border: 1.5px solid var(--color-border);
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-base);
+    font-family: inherit;
+    background: var(--color-surface);
+    color: var(--color-text-primary);
+    transition: border-color var(--transition-fast),
+                box-shadow var(--transition-fast);
+}
+
+.auth-wrap input[type="text"]:hover,
+.auth-wrap input[type="email"]:hover,
+.auth-wrap input[type="password"]:hover,
+.auth-wrap input[type="tel"]:hover {
+    border-color: var(--color-border-strong);
+}
+
+.auth-wrap input[type="text"]:focus,
+.auth-wrap input[type="email"]:focus,
+.auth-wrap input[type="password"]:focus,
+.auth-wrap input[type="tel"]:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(45, 106, 79, 0.15);
+}
+
+/* --------------------------------------------------------------------------
+   4. AUTH LINKS — تحسين
+   -------------------------------------------------------------------------- */
+.auth-wrap .auth-links {
+    margin-block-start: var(--space-5);
+    padding-block-start: var(--space-4);
+    border-top: 1px solid var(--color-border);
+    text-align: center;
+}
+
+.auth-wrap .auth-links p {
+    margin: var(--space-2) 0;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+}
+
+.auth-wrap .auth-links a {
+    color: var(--color-primary);
+    font-weight: var(--font-weight-semibold);
+    text-decoration: none;
+    transition: color var(--transition-fast);
+}
+
+.auth-wrap .auth-links a:hover {
+    color: var(--color-primary-hover);
+    text-decoration: underline;
+}
+
+/* --------------------------------------------------------------------------
+   5. GOOGLE BTN — تحسين
+   -------------------------------------------------------------------------- */
+.auth-wrap .google-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    inline-size: 100%;
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-surface);
+    color: var(--color-text-primary);
+    border: 1.5px solid var(--color-border);
+    border-radius: var(--radius-md);
+    font-weight: var(--font-weight-semibold);
+    font-size: var(--font-size-sm);
+    text-decoration: none;
+    transition: all var(--transition-fast);
+    box-shadow: var(--shadow-sm);
+}
+
+.auth-wrap .google-btn:hover {
+    background: var(--color-background);
+    border-color: var(--color-primary-light);
+    color: var(--color-primary);
+    text-decoration: none;
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+}
+
+/* --------------------------------------------------------------------------
+   6. AUTH SUCCESS (password_reset_complete / done)
+   -------------------------------------------------------------------------- */
+.auth-wrap .auth-head h1 {
+    color: var(--color-primary);
+    font-size: var(--font-size-2xl);
+    margin: 0 0 var(--space-2);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-tight);
+}
+
+.auth-wrap .auth-head p.muted {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    line-height: var(--line-height-relaxed);
+}
+
+/* --------------------------------------------------------------------------
+   7. RESPONSIVE
+   -------------------------------------------------------------------------- */
+@media (max-width: 760px) {
+    .auth-wrap {
+        margin: var(--space-6) auto var(--space-4);
+        padding-inline: var(--space-3);
+    }
+
+    .auth-wrap .card {
+        padding: var(--space-6) var(--space-4);
+        border-radius: var(--radius-lg);
+    }
+
+    .auth-wrap .auth-head h1 {
+        font-size: var(--font-size-xl);
+    }
+
+    .auth-wrap form {
+        gap: var(--space-3);
+    }
+}
+
+@media (max-width: 480px) {
+    .auth-wrap .card {
+        padding: var(--space-4) var(--space-3);
+    }
+
+    .auth-wrap .auth-head h1 {
+        font-size: var(--font-size-lg);
+    }
+
+    .auth-wrap input[type="text"],
+    .auth-wrap input[type="email"],
+    .auth-wrap input[type="password"] {
+        padding: var(--space-2) var(--space-3);
+        font-size: var(--font-size-sm);
+    }
+
+    .auth-wrap .auth-head p.muted {
+        font-size: var(--font-size-xs);
+    }
+}
+
+/* ==========================================================================
+   Commissions Dashboard — تحسينات إضافية (Task 3.12)
+   يغطي: commissions/dashboard, أي dashboard بـ row headers
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. ROW HEADERS في الجداول (th جوه tbody — مش thead)
+   -------------------------------------------------------------------------- */
+.order-table tbody th {
+    background: var(--color-background);
+    color: var(--color-primary);
+    font-weight: var(--font-weight-semibold);
+    font-size: var(--font-size-sm);
+    text-align: start;
+    padding: var(--space-3) var(--space-4);
+    border-bottom: 1px solid var(--color-border);
+    text-transform: none;
+    letter-spacing: 0;
+    white-space: nowrap;
+    inline-size: 40%;
+}
+
+.order-table tbody th + td {
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-primary);
+}
+
+.order-table tbody tr:last-child th,
+.order-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.order-table tbody tr:hover th,
+.order-table tbody tr:hover td {
+    background: var(--color-background);
+}
+
+/* في حالة "المتبقي" — الصف الأخير في الملخص */
+.order-table tbody tr:last-child td strong {
+    color: var(--color-primary);
+    font-size: var(--font-size-base);
+}
+
+/* --------------------------------------------------------------------------
+   2. EMPTY (بدون .card)
+   -------------------------------------------------------------------------- */
+.empty {
+    text-align: center;
+    padding: var(--space-8) var(--space-4);
+    background: var(--color-background);
+    border: 2px dashed var(--color-border);
+    border-radius: var(--radius-md);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    margin-block: var(--space-3);
+}
+
+/* --------------------------------------------------------------------------
+   3. FORM NARROW جوه ORDER-SECTION
+   -------------------------------------------------------------------------- */
+.order-section .form-narrow {
+    max-inline-size: 100%;
+    margin: 0;
+    padding: var(--space-4);
+    background: var(--color-background);
+    border-radius: var(--radius-md);
+}
+
+.order-section .form-narrow .field {
+    margin-block-end: var(--space-3);
+}
+
+.order-section .form-narrow .form-actions {
+    margin-block-start: var(--space-3);
+    padding-block-start: var(--space-3);
+    border-top: 1px solid var(--color-border);
+}
+
+.order-section .form-narrow .form-actions .btn {
+    inline-size: 100%;
+    justify-content: center;
+}
+
+/* --------------------------------------------------------------------------
+   4. DASHBOARD HEADER (catalog-header مع muted)
+   -------------------------------------------------------------------------- */
+.catalog-header + .order-detail {
+    margin-block-start: var(--space-4);
+}
+
+.catalog-header p.muted {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+    background: var(--color-background);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-sm);
+    display: inline-block;
+    margin: var(--space-2) 0 0;
+}
+
+/* --------------------------------------------------------------------------
+   5. RESPONSIVE
+   -------------------------------------------------------------------------- */
+@media (max-width: 760px) {
+    .order-table tbody th {
+        inline-size: auto;
+        font-size: var(--font-size-xs);
+        padding: var(--space-2) var(--space-3);
+    }
+
+    .order-section .form-narrow {
+        padding: var(--space-3);
+    }
+
+    .empty {
+        padding: var(--space-6) var(--space-3);
+    }
+}
+
+@media (max-width: 480px) {
+    .order-table tbody th,
+    .order-table tbody td {
+        font-size: var(--font-size-xs);
+        padding: var(--space-2);
+    }
+}
+
+/* ==========================================================================
+   Addresses — تحسينات إضافية (Task 3.13)
+   يغطي: address_list, address_form, أي صفحة عناوين
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. ADDRESS GRID
+   -------------------------------------------------------------------------- */
+.grid.address-grid {
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: var(--space-4);
+    margin-block: var(--space-4);
+}
+
+/* --------------------------------------------------------------------------
+   2. ADDRESS CARD
+   -------------------------------------------------------------------------- */
+.address-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-5);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    transition: transform var(--transition-base),
+                box-shadow var(--transition-base),
+                border-color var(--transition-base);
+}
+
+.address-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--color-primary-light);
+}
+
+.address-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding-block-end: var(--space-3);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.address-card-head h3 {
+    margin: 0;
+    color: var(--color-primary);
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-tight);
+}
+
+.address-card-head .badge--accent {
+    flex-shrink: 0;
+}
+
+.address-inactive {
+    display: inline-block;
+    padding: var(--space-1) var(--space-2);
+    background: var(--color-warning-surface);
+    color: var(--color-warning);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+}
+
+/* --------------------------------------------------------------------------
+   3. ADDRESS FIELDS
+   -------------------------------------------------------------------------- */
+.address-field {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    line-height: var(--line-height-normal);
+}
+
+.address-field strong {
+    color: var(--color-text-primary);
+    font-weight: var(--font-weight-semibold);
+    margin-inline-end: var(--space-1);
+}
+
+/* --------------------------------------------------------------------------
+   4. ADDRESS ACTIONS
+   -------------------------------------------------------------------------- */
+.address-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding-block-start: var(--space-3);
+    margin-block-start: auto;
+    border-top: 1px solid var(--color-border);
+}
+
+.address-actions .btn.sm {
+    flex: 1;
+    min-inline-size: 100px;
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--font-size-xs);
+    justify-content: center;
+}
+
+/* --------------------------------------------------------------------------
+   5. EMPTY ICON
+   -------------------------------------------------------------------------- */
+.empty-icon {
+    color: var(--color-primary-light);
+    margin-block-end: var(--space-3);
+    display: block;
+    margin-inline: auto;
+    opacity: 0.6;
+}
+
+/* --------------------------------------------------------------------------
+   6. RESPONSIVE
+   -------------------------------------------------------------------------- */
+@media (max-width: 760px) {
+    .grid.address-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .address-card {
+        padding: var(--space-4);
+    }
+
+    .address-actions .btn.sm {
+        flex: 1 1 calc(50% - var(--space-1));
+        min-inline-size: 0;
+    }
+}
+
+@media (max-width: 480px) {
+    .address-card {
+        padding: var(--space-3);
+    }
+
+    .address-card-head h3 {
+        font-size: var(--font-size-sm);
+    }
+
+    .address-actions .btn.sm {
+        flex: 1 1 100%;
+    }
+}
+
+/* ==========================================================================
+   Expenses + Table Links — تحسينات إضافية (Task 3.14)
+   يغطي: expenses app, أي جدول فيه links عادية (مش .btn)
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. LINKS في الجداول (مش .btn)
+   -------------------------------------------------------------------------- */
+.order-table td a:not(.btn) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-1) var(--space-3);
+    background: var(--color-background);
+    color: var(--color-primary);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: all var(--transition-fast);
+}
+
+.order-table td a:not(.btn):hover {
+    background: var(--color-primary);
+    color: #fff;
+    border-color: var(--color-primary);
+    text-decoration: none;
+    transform: translateY(-1px);
+}
+
+/* --------------------------------------------------------------------------
+   2. RETURN META (في expense_detail — row headers)
+   -------------------------------------------------------------------------- */
+.return-meta {
+    font-size: var(--font-size-sm);
+}
+
+.return-meta tbody th {
+    inline-size: 35%;
+    font-size: var(--font-size-sm);
+}
+
+.return-meta tbody td {
+    font-size: var(--font-size-sm);
+}
+
+/* --------------------------------------------------------------------------
+   3. FORM ACTIONS في DETAIL (تحت الجدول)
+   -------------------------------------------------------------------------- */
+.form-actions.section {
+    margin-block-start: var(--space-6);
+    padding-block-start: var(--space-4);
+    border-top: 1px solid var(--color-border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    align-items: center;
+}
+
+.form-actions.section .btn,
+.form-actions.section button {
+    flex: 0 1 auto;
+    min-inline-size: 120px;
+}
+
+/* --------------------------------------------------------------------------
+   4. EMPTY في expenses_list (مفيش h2)
+   -------------------------------------------------------------------------- */
+.card.empty > p:only-child {
+    font-size: var(--font-size-base);
+    color: var(--color-text-muted);
+    margin: 0;
+    padding: var(--space-2);
+}
+
+/* --------------------------------------------------------------------------
+   5. RESPONSIVE
+   -------------------------------------------------------------------------- */
+@media (max-width: 760px) {
+    .form-actions.section {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .form-actions.section .btn,
+    .form-actions.section button {
+        inline-size: 100%;
+        min-inline-size: 0;
+        justify-content: center;
+    }
+
+    .return-meta tbody th {
+        inline-size: auto;
+        font-size: var(--font-size-xs);
+    }
+
+    .return-meta tbody td {
+        font-size: var(--font-size-xs);
+    }
+}
+
+@media (max-width: 480px) {
+    .order-table td a:not(.btn) {
+        font-size: 0.7rem;
+        padding: 2px var(--space-2);
+    }
+
+    .return-meta tbody th,
+    .return-meta tbody td {
+        padding: var(--space-2);
+    }
+}
+/* ==========================================================================
+   Inventory — تحسينات إضافية (Task 3.15)
+   يغطي: inventory_list, stock_movement_list, stock_movement_form
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. FILTER BAR مع SECTION (تحسين)
+   -------------------------------------------------------------------------- */
+.filter-bar.card.section {
+    margin-block: 0 var(--space-6);
+    padding: var(--space-4);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    align-items: center;
+}
+
+.filter-bar.card.section input[type="search"] {
+    flex: 1;
+    min-inline-size: 220px;
+    margin: 0;
+}
+
+.filter-bar.card.section .checkbox-row {
+    margin: 0;
+    padding: var(--space-2) var(--space-3);
+    background: var(--color-background);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    flex-shrink: 0;
+}
+
+.filter-bar.card.section .checkbox-row input[type="checkbox"] {
+    inline-size: 18px;
+    block-size: 18px;
+}
+
+.filter-bar.card.section .checkbox-row label {
+    font-size: var(--font-size-sm);
+    margin: 0;
+    font-weight: var(--font-weight-medium);
+}
+
+/* --------------------------------------------------------------------------
+   2. FILTER BAR TEXT (للحركات المفلترة)
+   -------------------------------------------------------------------------- */
+.filter-bar-text {
+    margin: 0;
+    padding: var(--space-2) var(--space-3);
+    background: var(--color-background);
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    flex: 1;
+    min-inline-size: 200px;
+}
+
+.filter-bar-text strong {
+    color: var(--color-primary);
+    font-weight: var(--font-weight-bold);
+}
+
+/* --------------------------------------------------------------------------
+   3. BADGES في الجداول (تحسين)
+   -------------------------------------------------------------------------- */
+.order-table .badge {
+    font-size: 0.7rem;
+    padding: 3px var(--space-2);
+    font-weight: var(--font-weight-semibold);
+}
+
+/* --------------------------------------------------------------------------
+   4. THRESHOLD INPUT (تحسين)
+   -------------------------------------------------------------------------- */
+.threshold-input {
+    max-inline-size: 90px;
+    margin: 0;
+    padding: var(--space-2) var(--space-2);
+    text-align: center;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+}
+
+.order-table td form.inline-form {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+}
+
+/* --------------------------------------------------------------------------
+   5. SECTION ACTIONS (تحسين)
+   -------------------------------------------------------------------------- */
+.section-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    align-items: center;
+    justify-content: flex-end;
+}
+
+.section-actions .btn {
+    white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   6. RESPONSIVE
+   -------------------------------------------------------------------------- */
+@media (max-width: 760px) {
+    .filter-bar.card.section {
+        padding: var(--space-3);
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .filter-bar.card.section input[type="search"] {
+        min-inline-size: 100%;
+    }
+
+    .filter-bar.card.section .checkbox-row {
+        justify-content: center;
+    }
+
+    .filter-bar.card.section .btn {
+        inline-size: 100%;
+        justify-content: center;
+    }
+
+    .filter-bar-text {
+        min-inline-size: 100%;
+        text-align: center;
+    }
+
+    .section-actions {
+        justify-content: flex-start;
+    }
+
+    .section-actions .btn {
+        flex: 1;
+        min-inline-size: 120px;
+    }
+}
+
+@media (max-width: 480px) {
+    .filter-bar.card.section {
+        padding: var(--space-2);
+    }
+
+    .order-table .badge {
+        font-size: 0.65rem;
+        padding: 2px var(--space-1);
+    }
+
+    .threshold-input {
+        max-inline-size: 70px;
+    }
+}
+
+/* ==========================================================================
+   Notifications — تحسينات إضافية (Task 3.16)
+   يغطي: notification_list, telegram_delivery_log_list
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. NOTIFICATION TABLE — النص الطويل
+   -------------------------------------------------------------------------- */
+.order-table td {
+    word-break: break-word;
+    overflow-wrap: anywhere;
+}
+
+/* النص (body) في notification_list — عمود أوسع */
+.order-table td:nth-child(2) {
+    max-inline-size: 320px;
+    min-inline-size: 120px;
+}
+
+/* --------------------------------------------------------------------------
+   2. TELEGRAM LOGS — جدول بـ 8 أعمدة
+   -------------------------------------------------------------------------- */
+.order-table td:first-child,
+.order-table th:first-child {
+    white-space: nowrap;
+}
+
+/* على الموبايل: scroll أفقي */
+@media (max-width: 1024px) {
+    .card.table-wrap {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .order-table {
+        min-inline-size: 800px;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   3. STATUS CELLS — تحسين (مقروء / غير مقروء / نعم / لا)
+   -------------------------------------------------------------------------- */
+.order-table td:has(.badge) {
+    white-space: nowrap;
+}
+
+.order-table td .badge {
+    font-size: 0.7rem;
+    padding: 2px var(--space-2);
+}
+
+/* --------------------------------------------------------------------------
+   4. EMPTY STATE — تحسين (بدون h2)
+   -------------------------------------------------------------------------- */
+.card.empty > p:only-child {
+    font-size: var(--font-size-base);
+    color: var(--color-text-muted);
+    margin: 0;
+    padding: var(--space-2);
+}
+
+/* --------------------------------------------------------------------------
+   5. RESPONSIVE
+   -------------------------------------------------------------------------- */
+@media (max-width: 760px) {
+    .order-table td:nth-child(2) {
+        max-inline-size: 200px;
+    }
+
+    .section-head {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-3);
+    }
+
+    .section-head .btn {
+        inline-size: 100%;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .order-table td:nth-child(2) {
+        max-inline-size: 150px;
+    }
+
+    .order-table {
+        font-size: var(--font-size-xs);
+    }
+}
+
+/* ==========================================================================
+   Returns — تحسينات إضافية (Task 3.17)
+   يغطي: return_list, return_detail, return_form,
+         manage_return_list, manage_return_detail
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. RETURN META (row headers — زي expense_detail)
+   -------------------------------------------------------------------------- */
+.return-meta {
+    margin: 0;
+    box-shadow: none;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    font-size: var(--font-size-sm);
+}
+
+.return-meta tbody th {
+    inline-size: 35%;
+    font-size: var(--font-size-sm);
+}
+
+.return-meta tbody td {
+    font-size: var(--font-size-sm);
+}
+
+/* --------------------------------------------------------------------------
+   2. RETURN ITEMS (جدول عادي)
+   -------------------------------------------------------------------------- */
+.return-items {
+    margin: 0;
+    box-shadow: none;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+}
+
+/* --------------------------------------------------------------------------
+   3. INPUTS في الجداول (manage_return_detail)
+   -------------------------------------------------------------------------- */
+.order-table td input[type="number"] {
+    max-inline-size: 100px;
+    margin: 0;
+    padding: var(--space-2);
+    text-align: center;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+}
+
+.order-table td input[type="hidden"] {
+    display: none;
+}
+
+/* --------------------------------------------------------------------------
+   4. CHECKBOX ROW متعدد (manage_return_detail — إعادة التخزين)
+   -------------------------------------------------------------------------- */
+.order-section .checkbox-row {
+    margin-block: var(--space-2);
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-background);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+}
+
+.order-section .checkbox-row:hover {
+    background: var(--color-success-surface);
+    border-color: var(--color-success);
+}
+
+.order-section .checkbox-row input[type="checkbox"] {
+    inline-size: 20px;
+    block-size: 20px;
+    accent-color: var(--color-primary);
+    flex-shrink: 0;
+}
+
+/* --------------------------------------------------------------------------
+   5. RETURN FORM — زر "إرسال الطلب" (مش .btn)
+   -------------------------------------------------------------------------- */
+.form-narrow form > .form-actions button:not(.btn) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-3) var(--space-6);
+    background: var(--color-primary);
+    color: #fff;
+    border: 1.5px solid var(--color-primary);
+    border-radius: var(--radius-md);
+    font-family: inherit;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    box-shadow: var(--shadow-sm);
+}
+
+.form-narrow form > .form-actions button:not(.btn):hover {
+    background: var(--color-primary-hover);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+}
+
+/* --------------------------------------------------------------------------
+   6. SECTION-HEAD في manage_return_detail (h2)
+   -------------------------------------------------------------------------- */
+.order-section .section-head h2 {
+    color: var(--color-primary);
+    font-size: var(--font-size-lg);
+    margin: 0;
+    padding-block-end: var(--space-2);
+    border-bottom: 2px solid var(--color-border);
+    position: relative;
+    padding-inline-start: var(--space-3);
+}
+
+.order-section .section-head h2::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0;
+    top: 0;
+    inline-size: 4px;
+    block-size: 24px;
+    background: var(--color-accent);
+    border-radius: var(--radius-sm);
+}
+
+/* --------------------------------------------------------------------------
+   7. RESPONSIVE
+   -------------------------------------------------------------------------- */
+@media (max-width: 760px) {
+    .return-meta tbody th {
+        inline-size: auto;
+        font-size: var(--font-size-xs);
+    }
+
+    .return-meta tbody td {
+        font-size: var(--font-size-xs);
+    }
+
+    .order-table td input[type="number"] {
+        max-inline-size: 80px;
+    }
+
+    .order-section .checkbox-row {
+        padding: var(--space-2) var(--space-3);
+    }
+
+    .form-narrow form > .form-actions {
+        flex-direction: column;
+    }
+
+    .form-narrow form > .form-actions button:not(.btn),
+    .form-narrow form > .form-actions .btn {
+        inline-size: 100%;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .return-meta tbody th,
+    .return-meta tbody td {
+        padding: var(--space-2);
+    }
+
+    .order-table td input[type="number"] {
+        max-inline-size: 60px;
+        padding: var(--space-1);
+        font-size: var(--font-size-xs);
+    }
+
+    .order-section .section-head h2 {
+        font-size: var(--font-size-base);
+    }
+}
+/* ==========================================================================
+   Social Account — تحسينات إضافية (Task 3.18)
+   يغطي: socialaccount/login, signup, authentication_error, login_cancelled
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. AUTH ICON (Google) — تحسين كبير
+   -------------------------------------------------------------------------- */
+.auth-wrap .auth-icon {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    inline-size: 80px;
+    block-size: 80px;
+    margin: 0 auto var(--space-4);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 50%;
+    box-shadow: var(--shadow-md);
+}
+
+.auth-wrap .auth-icon svg {
+    inline-size: 40px;
+    block-size: 40px;
+}
+
+/* --------------------------------------------------------------------------
+   2. AUTH HEAD (في socialaccount) — نص أوضح
+   -------------------------------------------------------------------------- */
+.auth-wrap .auth-head h1 {
+    font-size: var(--font-size-xl);
+    margin: 0 0 var(--space-2);
+    color: var(--color-primary);
+    text-align: center;
+    line-height: var(--line-height-tight);
+}
+
+.auth-wrap .auth-head p.muted {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    line-height: var(--line-height-relaxed);
+    text-align: center;
+    margin: 0;
+}
+
+/* --------------------------------------------------------------------------
+   3. AUTH ACTIONS — زر متابعة / إعادة المحاولة
+   -------------------------------------------------------------------------- */
+.auth-wrap .auth-actions .btn.block {
+    padding: var(--space-4) var(--space-6);
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-bold);
+    box-shadow: var(--shadow-md);
+}
+
+.auth-wrap .auth-actions .btn.block:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-lg);
+}
+
+/* --------------------------------------------------------------------------
+   4. AUTH LINKS (في socialaccount)
+   -------------------------------------------------------------------------- */
+.auth-wrap .auth-links {
+    margin-block-start: var(--space-5);
+    padding-block-start: var(--space-4);
+    border-top: 1px solid var(--color-border);
+    text-align: center;
+}
+
+.auth-wrap .auth-links p {
+    margin: var(--space-2) 0;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+}
+
+.auth-wrap .auth-links a {
+    color: var(--color-primary);
+    font-weight: var(--font-weight-semibold);
+    text-decoration: none;
+    transition: color var(--transition-fast);
+}
+
+.auth-wrap .auth-links a:hover {
+    color: var(--color-primary-hover);
+    text-decoration: underline;
+}
+
+/* --------------------------------------------------------------------------
+   5. ERROR / CANCELLED — تحسين (اتنين بيستخدموا نفس البنية)
+   -------------------------------------------------------------------------- */
+.auth-wrap .auth-head h1 + p.muted {
+    margin-block-start: var(--space-2);
+    padding: var(--space-3);
+    background: var(--color-info-surface);
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-sm);
+}
+
+/* --------------------------------------------------------------------------
+   6. RESPONSIVE
+   -------------------------------------------------------------------------- */
+@media (max-width: 760px) {
+    .auth-wrap .auth-icon {
+        inline-size: 64px;
+        block-size: 64px;
+    }
+
+    .auth-wrap .auth-icon svg {
+        inline-size: 32px;
+        block-size: 32px;
+    }
+
+    .auth-wrap .auth-head h1 {
+        font-size: var(--font-size-lg);
+    }
+
+    .auth-wrap .auth-actions .btn.block {
+        padding: var(--space-3);
+    }
+}
+
+@media (max-width: 480px) {
+    .auth-wrap .auth-icon {
+        inline-size: 56px;
+        block-size: 56px;
+    }
+
+    .auth-wrap .auth-icon svg {
+        inline-size: 28px;
+        block-size: 28px;
+    }
+
+    .auth-wrap .auth-head h1 {
+        font-size: var(--font-size-base);
+    }
+}

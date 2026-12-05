@@ -17,14 +17,17 @@ from .selectors import (
 )
 from .services import (
     create_category,
-    create_product,
     create_product_image,
     create_product_variant,
+    create_product_with_details,
+    delete_category,
+    delete_product,
     delete_product_image,
+    get_category_delete_block_reason,
     update_category,
-    update_product,
     update_product_image,
     update_product_variant,
+    update_product_with_details,
 )
 
 
@@ -207,6 +210,36 @@ def manage_category_update(request, category_id):
 
 
 @login_required
+def manage_category_delete(request, category_id):
+    _require_owner(request.user)
+
+    category = _get_category_or_404(category_id)
+
+    if request.method == "POST":
+        try:
+            delete_category(
+                user=request.user,
+                category_id=category.id,
+            )
+
+            messages.success(request, "تم حذف التصنيف بنجاح.")
+
+        except (ValidationError, PermissionDenied) as error:
+            _show_errors(request, error)
+
+        return redirect("catalog:manage_category_list")
+
+    return render(
+        request,
+        "catalog/manage_category_confirm_delete.html",
+        {
+            "category": category,
+            "block_reason": get_category_delete_block_reason(category),
+        },
+    )
+
+
+@login_required
 def manage_product_list(request):
     _require_owner(request.user)
 
@@ -215,6 +248,68 @@ def manage_product_list(request):
         "catalog/manage_product_list.html",
         {"products": get_all_products_for_management()},
     )
+
+
+def _variants_from_post(post):
+    """Parse repeated inline variant fields from the unified product form."""
+
+    ids = post.getlist("variant_id")
+    names = post.getlist("variant_option_name")
+    quantities = post.getlist("variant_quantity_value")
+    units = post.getlist("variant_unit")
+    sale_prices = post.getlist("variant_sale_price")
+    cost_prices = post.getlist("variant_cost_price")
+    display_orders = post.getlist("variant_display_order")
+    availabilities = post.getlist("variant_is_available")
+
+    def _at(values, index, default=""):
+        return values[index] if index < len(values) else default
+
+    variants = []
+
+    for index, name in enumerate(names):
+        if not name.strip() and not _at(quantities, index).strip():
+            continue
+
+        raw_id = _at(ids, index).strip()
+        variant_id = int(raw_id) if raw_id.isdigit() else None
+
+        variants.append(
+            {
+                "variant_id": variant_id,
+                "option_name": name,
+                "quantity_value": _at(quantities, index),
+                "unit": _at(units, index),
+                "sale_price": _at(sale_prices, index),
+                "cost_price": _at(cost_prices, index) or None,
+                "is_available": _at(availabilities, index, "1") == "1",
+                "display_order": int(_at(display_orders, index) or 0),
+            }
+        )
+
+    return variants
+
+
+def _variant_rows_from_product(product):
+    """Build editable variant rows pre-filled from a product's existing variants."""
+
+    rows = []
+
+    for variant in product.variants.all():
+        rows.append(
+            {
+                "variant_id": variant.id,
+                "option_name": variant.option_name,
+                "quantity_value": variant.quantity_value,
+                "unit": variant.unit,
+                "sale_price": variant.sale_price,
+                "cost_price": variant.cost_price,
+                "display_order": variant.display_order,
+                "is_available": variant.is_available,
+            }
+        )
+
+    return rows
 
 
 @login_required
@@ -234,19 +329,29 @@ def manage_product_create(request):
             messages.error(request, "التصنيف غير موجود.")
             return redirect("catalog:manage_product_create")
 
+        basic = {
+            "name": request.POST.get("name", ""),
+            "category": category,
+            "description": request.POST.get("description", ""),
+            "is_active": "is_active" in request.POST,
+            "is_featured": "is_featured" in request.POST,
+            "display_order": int(request.POST.get("display_order") or 0),
+            "slug": request.POST.get("slug") or None,
+        }
+
         try:
-            create_product(
+            product = create_product_with_details(
                 user=request.user,
-                name=request.POST.get("name", ""),
-                category=category,
-                description=request.POST.get("description", ""),
-                is_featured="is_featured" in request.POST,
-                display_order=int(request.POST.get("display_order") or 0),
-                slug=request.POST.get("slug") or None,
+                basic=basic,
+                variants=_variants_from_post(request.POST),
+                images=request.FILES.getlist("images"),
             )
 
             messages.success(request, "تم إنشاء المنتج كمسودة بنجاح.")
-            return redirect("catalog:manage_product_list")
+            return redirect(
+                "catalog:manage_product_update",
+                product_id=product.id,
+            )
 
         except (ValidationError, PermissionDenied, ValueError) as error:
             _show_errors(request, error)
@@ -257,6 +362,11 @@ def manage_product_create(request):
         {
             "categories": get_all_categories_for_management(),
             "form_data": request.POST if request.method == "POST" else None,
+            "variant_rows": (
+                _variants_from_post(request.POST)
+                if request.method == "POST"
+                else []
+            ),
         },
     )
 
@@ -268,7 +378,7 @@ def manage_product_update(request, product_id):
     product = _get_product_or_404(product_id)
 
     if request.method == "POST":
-        changes = {
+        basic = {
             "name": request.POST.get("name", ""),
             "description": request.POST.get("description", ""),
             "is_active": "is_active" in request.POST,
@@ -278,21 +388,35 @@ def manage_product_update(request, product_id):
 
         raw_category = request.POST.get("category", "").strip()
         if raw_category.isdigit():
-            changes["category"] = get_category_by_id_for_management(int(raw_category))
+            basic["category"] = get_category_by_id_for_management(
+                int(raw_category)
+            )
 
         raw_slug = request.POST.get("slug") or None
         if raw_slug:
-            changes["slug"] = raw_slug
+            basic["slug"] = raw_slug
+
+        delete_image_ids = [
+            int(value)
+            for value in request.POST.getlist("delete_image_ids")
+            if value.isdigit()
+        ]
 
         try:
-            update_product(
+            update_product_with_details(
                 user=request.user,
                 product_id=product.id,
-                **changes,
+                basic=basic,
+                new_variants=_variants_from_post(request.POST),
+                new_images=request.FILES.getlist("images"),
+                delete_image_ids=delete_image_ids,
             )
 
             messages.success(request, "تم تحديث المنتج بنجاح.")
-            return redirect("catalog:manage_product_list")
+            return redirect(
+                "catalog:manage_product_update",
+                product_id=product.id,
+            )
 
         except (ValidationError, PermissionDenied, ValueError) as error:
             _show_errors(request, error)
@@ -304,7 +428,39 @@ def manage_product_update(request, product_id):
             "product": product,
             "categories": get_all_categories_for_management(),
             "form_data": request.POST if request.method == "POST" else None,
+            "variant_rows": (
+                _variants_from_post(request.POST)
+                if request.method == "POST"
+                else _variant_rows_from_product(product)
+            ),
         },
+    )
+
+
+@login_required
+def manage_product_delete(request, product_id):
+    _require_owner(request.user)
+
+    product = _get_product_or_404(product_id)
+
+    if request.method == "POST":
+        try:
+            delete_product(
+                user=request.user,
+                product_id=product.id,
+            )
+
+            messages.success(request, "تم حذف المنتج من الكتالوج بنجاح.")
+
+        except (ValidationError, PermissionDenied) as error:
+            _show_errors(request, error)
+
+        return redirect("catalog:manage_product_list")
+
+    return render(
+        request,
+        "catalog/manage_product_confirm_delete.html",
+        {"product": product},
     )
 
 

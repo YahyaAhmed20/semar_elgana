@@ -9,6 +9,11 @@ from cart.models import Cart, CartItem
 from catalog.models import ProductVariant
 from catalog.selectors import get_product_queryset
 from inventory.models import Inventory
+from inventory.services import (
+    deduct_stock,
+    release_stock,
+    reserve_stock,
+)
 
 from accounts.models import User
 from accounts.permissions import (
@@ -34,6 +39,16 @@ def _calculate_line_total(unit_price, quantity):
         Decimal("0.01"),
         rounding=ROUND_HALF_UP,
     )
+
+
+def _variant_quantities(items):
+    """Build (variant_id, quantity) pairs from order/cart items."""
+
+    return [
+        (item.variant_id, item.quantity)
+        for item in items
+        if item.variant_id is not None
+    ]
 
 
 @transaction.atomic
@@ -357,6 +372,15 @@ def checkout(*, user, address_id, customer_notes=""):
 
     OrderItem.objects.bulk_create(order_items)
 
+    reserved = reserve_stock(
+        variant_quantities=_variant_quantities(cart_items),
+        user=customer,
+        reference=f"order:{order.order_number}",
+    )
+
+    order.stock_reserved = bool(reserved)
+    order.save(update_fields=["stock_reserved", "updated_at"])
+
     OrderStatusHistory.objects.create(
         order=order,
         previous_status=None,
@@ -535,12 +559,42 @@ def transition_order_status(
     )
 
     if new_status == Order.Status.DELIVERED:
+        if order.stock_reserved:
+            deduct_stock(
+                variant_quantities=_variant_quantities(
+                    order.items.all()
+                ),
+                user=performed_by,
+                reference=f"order:{order.order_number}",
+            )
+            order.stock_reserved = False
+            order.save(
+                update_fields=["stock_reserved", "updated_at"]
+            )
+
         # Accrue the developer commission inside the same transaction. The
         # OneToOne order relation keeps this idempotent even if the delivery
         # callback is repeated.
         from commissions.services import accrue_for_order
 
         accrue_for_order(order=order)
+
+    elif new_status in (
+        Order.Status.CANCELLED,
+        Order.Status.REJECTED,
+    ):
+        if order.stock_reserved:
+            release_stock(
+                variant_quantities=_variant_quantities(
+                    order.items.all()
+                ),
+                user=performed_by,
+                reference=f"order:{order.order_number}",
+            )
+            order.stock_reserved = False
+            order.save(
+                update_fields=["stock_reserved", "updated_at"]
+            )
 
     return order
 
@@ -609,5 +663,14 @@ def cancel_order_by_customer(*, order_id, customer, reason=""):
             f"reason={reason.strip() or 'customer_cancel'}"
         ),
     )
+
+    if order.stock_reserved:
+        release_stock(
+            variant_quantities=_variant_quantities(order.items.all()),
+            user=customer,
+            reference=f"order:{order.order_number}",
+        )
+        order.stock_reserved = False
+        order.save(update_fields=["stock_reserved", "updated_at"])
 
     return order

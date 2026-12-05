@@ -2,7 +2,7 @@
 from django.conf import settings
 from django.core.validators import MinValueValidator
 from django.db import models
-from django.db.models import Q
+from django.db.models import F, Q
 
 
 class Inventory(models.Model):
@@ -13,6 +13,13 @@ class Inventory(models.Model):
     )
 
     quantity = models.DecimalField(
+        max_digits=12,
+        decimal_places=3,
+        default=0,
+        validators=[MinValueValidator(0)],
+    )
+
+    reserved_quantity = models.DecimalField(
         max_digits=12,
         decimal_places=3,
         default=0,
@@ -37,6 +44,14 @@ class Inventory(models.Model):
                 name="inventory_quantity_nonnegative",
             ),
             models.CheckConstraint(
+                condition=Q(reserved_quantity__gte=0),
+                name="inventory_reserved_nonnegative",
+            ),
+            models.CheckConstraint(
+                condition=Q(quantity__gte=F("reserved_quantity")),
+                name="inventory_available_nonnegative",
+            ),
+            models.CheckConstraint(
                 condition=Q(low_stock_threshold__gte=0),
                 name="inventory_threshold_nonnegative",
             ),
@@ -46,8 +61,12 @@ class Inventory(models.Model):
         return f"{self.variant} - {self.quantity} {self.variant.unit}"
 
     @property
+    def available_quantity(self):
+        return self.quantity - self.reserved_quantity
+
+    @property
     def is_low_stock(self):
-        return self.quantity <= self.low_stock_threshold
+        return self.available_quantity <= self.low_stock_threshold
 
 
 class StockMovement(models.Model):
@@ -55,6 +74,9 @@ class StockMovement(models.Model):
         ADDITION = "addition", "Addition"
         REMOVAL = "removal", "Removal"
         ADJUSTMENT = "adjustment", "Adjustment"
+        RESERVATION = "reservation", "Reservation"
+        RELEASE = "release", "Release"
+        DEDUCTION = "deduction", "Deduction"
 
     variant = models.ForeignKey(
         "catalog.ProductVariant",
@@ -76,6 +98,22 @@ class StockMovement(models.Model):
     quantity_after = models.DecimalField(
         max_digits=12,
         decimal_places=3,
+        validators=[MinValueValidator(0)],
+    )
+
+    reserved_before = models.DecimalField(
+        max_digits=12,
+        decimal_places=3,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(0)],
+    )
+
+    reserved_after = models.DecimalField(
+        max_digits=12,
+        decimal_places=3,
+        null=True,
+        blank=True,
         validators=[MinValueValidator(0)],
     )
 

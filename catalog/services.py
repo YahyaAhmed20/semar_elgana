@@ -739,3 +739,269 @@ def delete_product_image(*, user, image_id):
     product_image.delete()
 
     return True
+
+
+def get_category_delete_block_reason(category):
+    """
+    سبب منع حذف التصنيف (قراءة فقط) أو None إذا كان قابلًا للحذف.
+
+    مصدر واحد مشترك بين الـ View (للعرض وإخفاء زر التأكيد) والـ Service
+    (القرار النهائي). لا يعدّل أي بيانات ولا يمنع الحذف بحد ذاته.
+    """
+
+    products_count = category.products.count()
+    children_count = category.children.count()
+
+    if not (products_count or children_count):
+        return None
+
+    reasons = []
+
+    if products_count:
+        reasons.append(f"{products_count} منتج")
+
+    if children_count:
+        reasons.append(f"{children_count} تصنيف فرعي")
+
+    return (
+        "لا يمكن حذف التصنيف «"
+        + category.name
+        + "» لأنه يحتوي على "
+        + " و".join(reasons)
+        + ". انقل المنتجات أو التصنيفات الفرعية إلى تصنيف آخر أولًا."
+    )
+
+
+@transaction.atomic
+def delete_category(*, user, category_id):
+    """
+    حذف تصنيف فارغ فقط.
+
+    يمنع الحذف إذا كان التصنيف يحتوي على منتجات أو تصنيفات فرعية
+    (الصنف محمي بـ PROTECT على مستوى قاعدة البيانات)، ويعيد سببًا
+    واضحًا يطلب نقل العناصر التابعة أولًا. لا يحذف أي بيانات مرتبطة.
+    """
+
+    _require_catalog_manager(user)
+
+    category = (
+        Category.objects.select_for_update()
+        .filter(pk=category_id)
+        .first()
+    )
+
+    if category is None:
+        raise ValidationError("التصنيف غير موجود.")
+
+    block_reason = get_category_delete_block_reason(category)
+
+    if block_reason:
+        raise ValidationError(block_reason)
+
+    category.delete()
+
+    return True
+
+
+@transaction.atomic
+def delete_product(*, user, product_id):
+    """
+    إخفاء المنتج من الكتالوج النشط (إلغاء النشر) بدل الحذف الفعلي.
+
+    يُضبط is_active = False ليختفي المنتج فورًا من المتجر والكتالوج
+    النشط، حتى لو كان مرتبطًا بخيارات بيع (ProductVariant) أو عناصر
+    طلب (OrderItem). لا يُحذف المنتج ولا ProductVariant ولا ProductImage
+    ولا أي بيانات مرتبطة به، وتبقى الطلبات والأسعار وسجلات المخزون
+    والتقارير والعمولات كما هي دون تغيير.
+    """
+
+    _require_catalog_manager(user)
+
+    product = (
+        Product.objects.select_for_update()
+        .filter(pk=product_id)
+        .first()
+    )
+
+    if product is None:
+        raise ValidationError("المنتج غير موجود.")
+
+    product.is_active = False
+    product.save(update_fields=["is_active", "updated_at"])
+
+    return True
+
+
+def _cleanup_uploaded_images(images):
+    """Best-effort removal of external files for images rolled back by the DB."""
+
+    for image in images:
+        try:
+            name = getattr(image.image, "name", None)
+            storage = getattr(image.image, "storage", None)
+
+            if name and storage:
+                storage.delete(name)
+
+        except Exception:
+            logger.exception(
+                "Failed to clean up uploaded image after rollback: %s",
+                getattr(image.image, "name", None),
+            )
+
+
+def _delete_product_image_if_owned(*, user, product_id, image_id):
+    """Delete an image only if it belongs to the given product (never trust POST)."""
+
+    is_owned = (
+        ProductImage.objects
+        .filter(pk=image_id, product_id=product_id)
+        .exists()
+    )
+
+    if not is_owned:
+        return False
+
+    delete_product_image(user=user, image_id=image_id)
+
+    return True
+
+
+def _variant_payload(variant):
+    return {
+        key: value
+        for key, value in variant.items()
+        if key != "variant_id"
+    }
+
+
+@transaction.atomic
+def create_product_with_details(*, user, basic, variants=None, images=None):
+    """
+    إنشاء منتج مع خيارات بيع وصور من عملية واحدة ذرية.
+
+    يعيد استخدام الخدمات الموجودة (create_product / create_product_variant /
+    create_product_image / update_product) دون تكرار منطق الأعمال. إذا فشل
+    أي قسم يُلغى الكل ضمن transaction.atomic واحد.
+
+    يُنشأ المنتج كمسودة أولًا، ثم يُنشر (is_active=True) عبر update_product
+    فقط إذا طُلب ذلك وكان له خيار بيع متاح واحد على الأقل (نفس قاعدة
+    التحقق الحالية). عند فشل النشر يُلغى كل شيء وتُحفظ قيم النموذج.
+    """
+
+    basic_without_active = {
+        key: value
+        for key, value in basic.items()
+        if key != "is_active"
+    }
+
+    product = create_product(user=user, **basic_without_active)
+
+    created_images = []
+
+    try:
+        for variant in variants or []:
+            create_product_variant(
+                user=user,
+                product=product,
+                **_variant_payload(variant),
+            )
+
+        for image in images or []:
+            created_images.append(
+                create_product_image(user=user, product=product, image=image)
+            )
+
+        if basic.get("is_active"):
+            update_product(
+                user=user,
+                product_id=product.id,
+                is_active=True,
+            )
+
+    except Exception:
+        _cleanup_uploaded_images(created_images)
+        raise
+
+    return product
+
+
+@transaction.atomic
+def update_product_with_details(
+    *,
+    user,
+    product_id,
+    basic,
+    new_variants=None,
+    new_images=None,
+    delete_image_ids=None,
+):
+    """
+    تحديث منتج مع تعديل/إضافة خيارات وصور وحذف صور محددة ضمن عملية ذرية.
+
+    - تُحدَّث البيانات الأساسية أولًا (بدون is_active) لتجنّب فحص النشر
+      قبل معالجة الخيارات.
+    - تُعدَّل الخيارات الموجودة (variant_id) وتُضاف الجديدة.
+    - تُضاف الصور الجديدة، ثم يُطبَّق is_active (فحص النشر).
+    - تُحذف الصور المطلوبة أخيرًا فقط بعد نجاح بقية العمليات، وبعد
+      التحقق أن كل صورة تابعة للمنتج الحالي.
+    - لا يُفترض أن transaction.atomic يتراجع عن ملفات خارجية؛ لذا تُنظَّف
+      الملفات المرفوعة حديثًا يدويًا عند الفشل.
+    """
+
+    basic_without_active = {
+        key: value
+        for key, value in basic.items()
+        if key != "is_active"
+    }
+
+    product = update_product(
+        user=user,
+        product_id=product_id,
+        **basic_without_active,
+    )
+
+    created_images = []
+
+    try:
+        for variant in new_variants or []:
+            payload = _variant_payload(variant)
+            variant_id = variant.get("variant_id")
+
+            if variant_id:
+                update_product_variant(
+                    user=user,
+                    variant_id=variant_id,
+                    **payload,
+                )
+            else:
+                create_product_variant(
+                    user=user,
+                    product=product,
+                    **payload,
+                )
+
+        for image in new_images or []:
+            created_images.append(
+                create_product_image(user=user, product=product, image=image)
+            )
+
+        if "is_active" in basic:
+            update_product(
+                user=user,
+                product_id=product_id,
+                is_active=basic["is_active"],
+            )
+
+        for image_id in delete_image_ids or []:
+            _delete_product_image_if_owned(
+                user=user,
+                product_id=product_id,
+                image_id=image_id,
+            )
+
+    except Exception:
+        _cleanup_uploaded_images(created_images)
+        raise
+
+    return product

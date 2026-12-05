@@ -1,13 +1,13 @@
 {% extends "base.html" %}
-{% load qty %}
+{% load qty l10n %}
 {% block title %}{% if product %}إدارة المنتج{% else %}إضافة منتج{% endif %} - SEMAR{% endblock %}
 {% block content %}
     <div class="form-wide">
-        <div class="card">
-            <h1 class="form-title">{% if product %}إدارة المنتج{% else %}إضافة منتج (مسودة){% endif %}</h1>
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
 
-            <form method="post">
-                {% csrf_token %}
+            <div class="card">
+                <h1 class="form-title">{% if product %}إدارة المنتج{% else %}إضافة منتج (مسودة){% endif %}</h1>
 
                 <div class="field">
                     <label for="name">اسم المنتج</label>
@@ -39,7 +39,7 @@
 
                 <div class="field">
                     <label for="description">الوصف (اختياري)</label>
-                    <textarea id="description" name="description">{% if form_data %}{{ form_data.description }}{% elif product %}{{ product.description }}{% endif %}</textarea>
+                    <textarea id="description" name="description" rows="4">{% if form_data %}{{ form_data.description }}{% elif product %}{{ product.description }}{% endif %}</textarea>
                 </div>
 
                 <div class="field">
@@ -56,107 +56,172 @@
                     <label for="is_featured">منتج مميز</label>
                 </div>
 
-                {% if product %}
-                    <div class="checkbox-row">
-                        <input type="checkbox" id="is_active" name="is_active"
-                               {% if form_data %}
-                                   {% if form_data.is_active %}checked{% endif %}
-                               {% elif product.is_active %}checked{% endif %}>
-                        <label for="is_active">منشور</label>
-                    </div>
-                    <p class="muted">
-                        لا يمكن النشر دون وجود خيار بيع متاح واحد على الأقل.
-                    </p>
-                {% endif %}
-
-                <div class="form-actions">
-                    <button type="submit" class="btn">حفظ</button>
-                    <a class="btn outline" href="{% url 'catalog:manage_product_list' %}">إلغاء</a>
+                <div class="checkbox-row">
+                    <input type="checkbox" id="is_active" name="is_active"
+                           {% if form_data %}
+                               {% if form_data.is_active %}checked{% endif %}
+                           {% elif product %}
+                               {% if product.is_active %}checked{% endif %}
+                           {% else %}checked{% endif %}>
+                    <label for="is_active">منشور</label>
                 </div>
-            </form>
-        </div>
-    </div>
-
-    {% if product %}
-        <section class="section">
-            <div class="section-head">
-                <h2>خيارات البيع والأوزان والأسعار</h2>
-                <div class="section-actions">
-                    <a class="btn sm outline"
-                       href="{% url 'catalog:manage_variant_list' product.id %}">إدارة خيارات البيع</a>
-                    <a class="btn sm" href="{% url 'catalog:manage_variant_create' product.id %}">إضافة خيار</a>
-                </div>
+                <p class="muted">لا يمكن النشر دون وجود خيار بيع متاح واحد على الأقل.</p>
             </div>
 
-            {% if product.variants.all %}
+            <section class="section">
+                <div class="section-head">
+                    <h2>خيارات البيع والأوزان والأسعار</h2>
+                    <button type="button" class="btn sm" id="add-variant">إضافة خيار</button>
+                </div>
+
+                <p class="muted">عدّل الخيارات الموجودة أو أضف خيارًا جديدًا. يمكن إزالة أي صف قبل الحفظ.</p>
                 <div class="card table-wrap">
                     <table class="order-table">
                         <thead>
                             <tr>
                                 <th>الخيار</th>
-                                <th>الكمية</th>
+                                <th>الكمية/الوزن</th>
                                 <th>الوحدة</th>
                                 <th>سعر البيع</th>
                                 <th>التكلفة</th>
-                                <th>متاح</th>
-                                <th>إجراءات</th>
+                                <th>الترتيب</th>
+                                <th>الحالة</th>
+                                <th></th>
                             </tr>
                         </thead>
-                        <tbody>
-                            {% for variant in product.variants.all %}
-                                <tr>
-                                    <td>{{ variant.option_name }}</td>
-                                    <td>{{ variant.quantity_value|qty }}</td>
-                                    <td>{{ variant.unit }}</td>
-                                    <td class="price">{{ variant.sale_price }}</td>
-                                    <td>{{ variant.cost_price|default:"—" }}</td>
-                                    <td>{% if variant.is_available %}نعم{% else %}لا{% endif %}</td>
+                        <tbody id="variant-rows">
+                            {% for row in variant_rows %}
+                                <tr class="variant-row">
                                     <td>
-                                        <a class="btn sm outline"
-                                           href="{% url 'catalog:manage_variant_update' variant.id %}">تعديل</a>
+                                        <input type="hidden" name="variant_id" value="{{ row.variant_id|default:'' }}">
+                                        <input type="text" name="variant_option_name" value="{{ row.option_name }}">
                                     </td>
+                                    <td><input type="number" name="variant_quantity_value" step="0.001" min="0.001" value="{{ row.quantity_value|unlocalize }}"></td>
+                                    <td><input type="text" name="variant_unit" value="{{ row.unit }}"></td>
+                                    <td><input type="number" name="variant_sale_price" step="0.01" min="0" value="{{ row.sale_price|unlocalize }}"></td>
+                                    <td><input type="number" name="variant_cost_price" step="0.01" min="0" value="{{ row.cost_price|default:''|unlocalize }}"></td>
+                                    <td><input type="number" name="variant_display_order" min="0" value="{{ row.display_order|default:0 }}"></td>
+                                    <td>
+                                        <select name="variant_is_available">
+                                            <option value="1" {% if row.is_available %}selected{% endif %}>متاح</option>
+                                            <option value="0" {% if not row.is_available %}selected{% endif %}>معطّل</option>
+                                        </select>
+                                    </td>
+                                    <td>{% if not row.variant_id %}<button type="button" class="btn sm secondary remove-variant">إزالة</button>{% endif %}</td>
                                 </tr>
                             {% endfor %}
                         </tbody>
                     </table>
                 </div>
-            {% else %}
-                <div class="card empty"><p>لا توجد خيارات بيع بعد.</p></div>
-            {% endif %}
-        </section>
 
-        <section class="section">
-            <div class="section-head">
-                <h2>صور المنتج</h2>
-                <a class="btn sm" href="{% url 'catalog:manage_image_create' product.id %}">إضافة صورة</a>
-            </div>
+                <template id="variant-row-template">
+                    <tr class="variant-row">
+                        <td>
+                            <input type="hidden" name="variant_id" value="">
+                            <input type="text" name="variant_option_name" placeholder="مثال: 1kg / حبة">
+                        </td>
+                        <td><input type="number" name="variant_quantity_value" step="0.001" min="0.001"></td>
+                        <td><input type="text" name="variant_unit" placeholder="kg / حبة"></td>
+                        <td><input type="number" name="variant_sale_price" step="0.01" min="0"></td>
+                        <td><input type="number" name="variant_cost_price" step="0.01" min="0"></td>
+                        <td><input type="number" name="variant_display_order" min="0" value="0"></td>
+                        <td>
+                            <select name="variant_is_available">
+                                <option value="1">متاح</option>
+                                <option value="0">معطّل</option>
+                            </select>
+                        </td>
+                        <td><button type="button" class="btn sm secondary remove-variant">إزالة</button></td>
+                    </tr>
+                </template>
+            </section>
 
-            {% if product.images.all %}
-                <div class="grid products">
-                    {% for image in product.images.all %}
-                        <article class="card image-card">
-                            <img src="{{ image.image.url }}" alt="{{ image.alt_text|default:product.name }}">
-                            <p class="muted">ترتيب: {{ image.display_order }}</p>
-                            <div class="image-card-actions">
-                                <a class="btn sm outline"
-                                   href="{% url 'catalog:manage_image_update' image.id %}">تعديل</a>
-                                <form class="inline-form" method="post"
-                                      action="{% url 'catalog:manage_image_delete' image.id %}"
-                                      onsubmit="return confirm('حذف الصورة نهائيًا؟');">
-                                    {% csrf_token %}
-                                    <button type="submit" class="btn sm secondary">حذف</button>
-                                </form>
-                            </div>
-                        </article>
-                    {% endfor %}
+            <section class="section">
+                <div class="section-head">
+                    <h2>صور المنتج</h2>
                 </div>
-            {% else %}
-                <div class="card empty"><p>لا توجد صور بعد.</p></div>
-            {% endif %}
-        </section>
-    {% endif %}
+
+                {% if product and product.images.all %}
+                    <div class="grid products">
+                        {% for image in product.images.all %}
+                            <article class="card image-card">
+                                <img src="{{ image.image.url }}" alt="{{ image.alt_text|default:product.name }}">
+                                <p class="muted">ترتيب: {{ image.display_order }}</p>
+                                <div class="image-card-actions">
+                                    <a class="btn sm outline"
+                                       href="{% url 'catalog:manage_image_update' image.id %}">تعديل</a>
+                                    <label class="checkbox-row">
+                                        <input type="checkbox" name="delete_image_ids" value="{{ image.id }}"> حذف
+                                    </label>
+                                </div>
+                            </article>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <div class="field">
+                    <label for="images">رفع صور جديدة (اختياري)</label>
+                    <input type="file" id="images" name="images" multiple
+                           accept="image/jpeg,image/png,image/webp">
+                    <small class="muted">الحد الأقصى 5 ميجابايت للصورة، الصيغ: JPEG وPNG وWebP، الأبعاد ≤ 5000×5000.</small>
+                </div>
+                <div id="image-previews" class="grid products"></div>
+            </section>
+
+            <div class="form-actions">
+                <button type="submit" class="btn">حفظ</button>
+                <a class="btn outline" href="{% url 'catalog:manage_product_list' %}">إلغاء</a>
+            </div>
+        </form>
+    </div>
 
     <p class="order-back">
         <a class="btn outline" href="{% url 'catalog:manage_product_list' %}">رجوع للمنتجات</a>
     </p>
+
+    <script>
+    (function () {
+        "use strict";
+        var rows = document.getElementById("variant-rows");
+        var template = document.getElementById("variant-row-template");
+        var addBtn = document.getElementById("add-variant");
+
+        function addVariant() {
+            var clone = template.content.cloneNode(true);
+            rows.appendChild(clone);
+        }
+
+        if (addBtn && rows && template) {
+            addBtn.addEventListener("click", addVariant);
+            rows.addEventListener("click", function (event) {
+                var target = event.target;
+                if (target && target.classList && target.classList.contains("remove-variant")) {
+                    var row = target.closest("tr.variant-row");
+                    if (row) { row.parentNode.removeChild(row); }
+                }
+            });
+        }
+
+        var fileInput = document.getElementById("images");
+        var previews = document.getElementById("image-previews");
+        if (fileInput && previews) {
+            fileInput.addEventListener("change", function () {
+                previews.innerHTML = "";
+                Array.prototype.forEach.call(fileInput.files, function (file) {
+                    var card = document.createElement("article");
+                    card.className = "card image-card";
+                    var img = document.createElement("img");
+                    img.src = URL.createObjectURL(file);
+                    img.alt = file.name;
+                    card.appendChild(img);
+                    var p = document.createElement("p");
+                    p.className = "muted";
+                    p.textContent = file.name;
+                    card.appendChild(p);
+                    previews.appendChild(card);
+                });
+            });
+        }
+    })();
+    </script>
 {% endblock %}

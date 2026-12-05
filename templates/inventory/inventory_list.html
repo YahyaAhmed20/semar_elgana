@@ -33,7 +33,9 @@
                         <th>المنتج</th>
                         <th>الخيار</th>
                         <th>الوحدة</th>
-                        <th>الرصيد الحالي</th>
+                        <th>المخزون الفعلي</th>
+                        <th>المحجوز</th>
+                        <th>المتاح للبيع</th>
                         <th>حد التنبيه وتعديله</th>
                         <th>الحالة</th>
                         <th>آخر تحديث</th>
@@ -47,6 +49,8 @@
                             <td>{{ item.option_name }}</td>
                             <td>{{ item.unit }}</td>
                             <td><strong>{{ item.stock_quantity|qty }}</strong></td>
+                            <td>{{ item.reserved_quantity|qty }}</td>
+                            <td><strong>{{ item.available_quantity|qty }}</strong></td>
                             <td>
                                 <form class="inline-form" method="post"
                                       action="{% url 'inventory:threshold_update' item.pk %}">

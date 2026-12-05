@@ -29,16 +29,22 @@ def get_inventory_items(*, low_stock_only=False, search=""):
             "inventory__quantity",
             Value(Decimal("0.000")),
         ),
+        reserved_quantity=Coalesce(
+            "inventory__reserved_quantity",
+            Value(Decimal("0.000")),
+        ),
         low_stock_threshold=Coalesce(
             "inventory__low_stock_threshold",
             Value(Decimal("0.000")),
         ),
         stock_updated_at=F("inventory__updated_at"),
     ).annotate(
+        available_quantity=F("stock_quantity") - F("reserved_quantity"),
+    ).annotate(
         is_low_stock=Case(
             When(
                 Q(inventory__isnull=True)
-                | Q(inventory__quantity__lte=F("inventory__low_stock_threshold")),
+                | Q(available_quantity__lte=F("low_stock_threshold")),
                 then=Value(True),
             ),
             default=Value(False),

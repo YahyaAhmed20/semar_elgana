@@ -1,6 +1,7 @@
 import json
 import logging
 from datetime import timedelta
+from decimal import Decimal
 from unittest.mock import patch
 
 import requests
@@ -17,6 +18,7 @@ from cart.models import Cart, CartItem
 from catalog.models import Category, Product, ProductVariant
 from customers.models import Address
 from delivery.models import DeliveryZone
+from inventory.models import Inventory
 from orders.models import Order, OrderStatusHistory
 from orders.services import checkout
 
@@ -105,6 +107,10 @@ class NotificationTests(TestCase):
             sale_price="100.00",
             cost_price="70.00",
             is_available=True,
+        )
+        Inventory.objects.create(
+            variant=variant,
+            quantity=Decimal("1000.000"),
         )
 
         cart = Cart.objects.create(
@@ -366,6 +372,10 @@ class TelegramDeliveryTests(TestCase):
             sale_price="100.00",
             cost_price="70.00",
             is_available=True,
+        )
+        Inventory.objects.create(
+            variant=variant,
+            quantity=Decimal("1000.000"),
         )
 
         cart = Cart.objects.create(
@@ -953,6 +963,10 @@ class TelegramCallbackFlowTests(TestCase):
             cost_price="70.00",
             is_available=True,
         )
+        Inventory.objects.create(
+            variant=variant,
+            quantity=Decimal("1000.000"),
+        )
         cart = Cart.objects.create(
             user=self.customer,
             status=Cart.Status.ACTIVE,
@@ -1177,6 +1191,10 @@ class TelegramWebhookViewTests(TestCase):
             cost_price="70.00",
             is_available=True,
         )
+        Inventory.objects.create(
+            variant=variant,
+            quantity=Decimal("1000.000"),
+        )
         cart = Cart.objects.create(
             user=self.customer,
             status=Cart.Status.ACTIVE,
@@ -1397,6 +1415,10 @@ class TelegramWebhookOwnerIdentityTests(TestCase):
             sale_price="100.00",
             cost_price="70.00",
             is_available=True,
+        )
+        Inventory.objects.create(
+            variant=variant,
+            quantity=Decimal("1000.000"),
         )
         cart = Cart.objects.create(
             user=self.customer,

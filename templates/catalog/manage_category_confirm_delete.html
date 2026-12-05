@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}حذف تصنيف - إدارة الكتالوج{% endblock %}
+{% block content %}
+    <div class="form-narrow">
+        <div class="card">
+            <h1 class="form-title">حذف تصنيف</h1>
+            <p class="muted form-subtitle">هل تريد حذف التصنيف «{{ category.name }}»؟</p>
+
+            {% if block_reason %}
+                <div class="alert">{{ block_reason }}</div>
+            {% endif %}
+
+            <form method="post">
+                {% csrf_token %}
+                <div class="form-actions">
+                    {% if not block_reason %}
+                        <button type="submit" class="btn">تأكيد الحذف</button>
+                    {% endif %}
+                    <a class="btn outline"
+                       href="{% url 'catalog:manage_category_list' %}">إلغاء</a>
+                </div>
+            </form>
+        </div>
+    </div>
+{% endblock %}

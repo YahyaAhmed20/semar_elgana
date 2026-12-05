@@ -1,23 +1,52 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}SEMAR — متجر الخضار والفاكهة الطازجة{% endblock %}
+
+{# ===== HERO SLIDER (full-bleed, single image per slide) ===== #}
+{% block hero %}
+<section class="home-hero home-hero--slider" id="homeHero">
+    <div class="hero-slides" aria-hidden="true">
+
+        <!-- Slide 1: one image for desktop and mobile -->
+        <div class="hero-slide active">
+            <img class="hero-slide-bg" src="{% static 'img/hero.png' %}" alt="" aria-hidden="true">
+            <img src="{% static 'img/hero.png' %}" alt="" fetchpriority="high">
+        </div>
+
+        <!-- Slide 2 -->
+        <div class="hero-slide">
+            <img class="hero-slide-bg" src="{% static 'img/hero1.png' %}" alt="" aria-hidden="true">
+            <img src="{% static 'img/hero1.png' %}" alt="" loading="lazy">
+        </div>
+
+        <!-- Slide 3 -->
+        <div class="hero-slide">
+            <img class="hero-slide-bg" src="{% static 'img/hero2.png' %}" alt="" aria-hidden="true">
+            <img src="{% static 'img/hero2.png' %}" alt="" loading="lazy">
+        </div>
+
+        <div class="hero-overlay"></div>
+    </div>
+
+
+    <button class="hero-nav hero-prev" type="button" aria-label="السابق">&#10094;</button>
+    <button class="hero-nav hero-next" type="button" aria-label="التالي">&#10095;</button>
+
+    <div class="hero-dots">
+        <button class="hero-dot active" type="button" data-index="0" aria-label="شريحة 1"></button>
+        <button class="hero-dot" type="button" data-index="1" aria-label="شريحة 2"></button>
+        <button class="hero-dot" type="button" data-index="2" aria-label="شريحة 3"></button>
+    </div>
+</section>
+
+<div class="home-hero-cta-row" aria-label="روابط المتجر">
+    <a class="btn" href="{% url 'catalog:product_list' %}">تسوّق الآن</a>
+    <a class="btn outline" href="{% url 'store_settings:public' %}">عن المتجر</a>
+</div>
+{% endblock %}
+{# ===== /HERO SLIDER ===== #}
+
 {% block content %}
-    <section class="home-hero">
-        <div class="home-hero-content">
-            <h1>خضار وفاكهة طازجة كل يوم</h1>
-            <p>تسوّق منتجات طازجة من متجر SEMAR، وأكمل طلبك بكل سهولة.</p>
-            <div class="home-hero-actions">
-                <a class="btn" href="{% url 'catalog:product_list' %}">تسوّق الآن</a>
-                <a class="btn outline" href="{% url 'store_settings:public' %}">عن المتجر</a>
-            </div>
-        </div>
-        <div class="home-hero-media" aria-hidden="true">
-            {% if settings.hero_image %}
-                <img class="home-hero-img" src="{{ settings.hero_image.url }}" alt="">
-            {% else %}
-                <div class="media-placeholder media-placeholder--lg"><span>SEMAR</span></div>
-            {% endif %}
-        </div>
-    </section>
 
     {% if categories %}
         <section class="section">
@@ -94,4 +123,47 @@
         <p>تصفّح المتجر واختر ما يناسبك.</p>
         <a class="btn" href="{% url 'catalog:product_list' %}">تصفّح المتجر</a>
     </section>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const hero = document.getElementById('homeHero');
+      if (!hero) return;
+
+      const slides = hero.querySelectorAll('.hero-slide');
+      const dots = hero.querySelectorAll('.hero-dot');
+      const prevBtn = hero.querySelector('.hero-prev');
+      const nextBtn = hero.querySelector('.hero-next');
+      if (!slides.length) return;
+
+      let current = 0;
+      let timer = null;
+      const INTERVAL = 4500;
+
+      const show = (i) => {
+        slides.forEach(s => s.classList.remove('active'));
+        dots.forEach(d => d.classList.remove('active'));
+        slides[i].classList.add('active');
+        if (dots[i]) dots[i].classList.add('active');
+        current = i;
+      };
+
+      const next = () => show((current + 1) % slides.length);
+      const prev = () => show((current - 1 + slides.length) % slides.length);
+
+      const startAuto = () => { stopAuto(); timer = setInterval(next, INTERVAL); };
+      const stopAuto = () => { if (timer) { clearInterval(timer); timer = null; } };
+
+      if (nextBtn) nextBtn.addEventListener('click', () => { next(); startAuto(); });
+      if (prevBtn) prevBtn.addEventListener('click', () => { prev(); startAuto(); });
+
+      dots.forEach((dot, i) => {
+        dot.addEventListener('click', () => { show(i); startAuto(); });
+      });
+
+      hero.addEventListener('mouseenter', stopAuto);
+      hero.addEventListener('mouseleave', startAuto);
+      startAuto();
+    });
+    </script>
+
 {% endblock %}

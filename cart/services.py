@@ -301,9 +301,12 @@ def get_cart_summary(*, user):
                 inventory = None
 
             if inventory is not None:
-                item.stock_quantity = inventory.quantity
+                available = (
+                    inventory.quantity - inventory.reserved_quantity
+                )
+                item.stock_quantity = available
                 item.stock_warning = (
-                    item.quantity > inventory.quantity
+                    item.quantity > available
                 )
 
             if item.stock_warning:

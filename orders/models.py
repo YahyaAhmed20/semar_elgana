@@ -121,6 +121,11 @@ class Order(models.Model):
         db_index=True,
     )
 
+    stock_reserved = models.BooleanField(
+        "تم حجز المخزون",
+        default=False,
+    )
+
     payment_method = models.CharField(
         "طريقة الدفع",
         max_length=30,
