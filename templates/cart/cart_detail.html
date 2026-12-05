@@ -34,7 +34,7 @@
                                             <strong>تنبيه بخصوص المخزون:</strong>
                                             الكمية المطلوبة {{ item.quantity|qty }} {{ item.variant.unit }}،
                                             بينما المتاح حاليًا {{ item.stock_quantity|qty }} {{ item.variant.unit }}.
-                                            يمكنك إتمام الطلب، لكن قد لا تتوفر الكمية كاملة.
+                                            يرجى تقليل الكمية إلى {{ item.stock_quantity|qty }} {{ item.variant.unit }} أو أقل لإتمام الطلب.
                                         </div>
                                     {% endif %}
                                 </div>
@@ -82,10 +82,10 @@
                 <h2>ملخص السلة</h2>
                 <p class="cart-summary-row"><span>إجمالي المنتجات المتاحة</span><strong>{{ subtotal }} جنيه</strong></p>
                 <div class="cart-summary-cta">
-                    {% if available_items and not unavailable_items %}
+                    {% if available_items and not unavailable_items and not has_stock_warning %}
                         <a class="btn block" href="{% url 'orders:checkout' %}">إتمام الطلب</a>
                     {% else %}
-                        <p class="muted">لا يمكن إتمام الطلب قبل معالجة المنتجات غير المتاحة.</p>
+                        <p class="muted">لا يمكن إتمام الطلب قبل معالجة المنتجات غير المتاحة أو تقليل الكميات عن المتاح.</p>
                     {% endif %}
                 </div>
             </aside>

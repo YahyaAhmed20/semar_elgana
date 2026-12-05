@@ -257,6 +257,7 @@ def get_cart_summary(*, user):
             "available_items": [],
             "unavailable_items": [],
             "stock_warning_items": [],
+            "has_stock_warning": False,
             "subtotal": Decimal("0.00"),
             "available_quantity": 0,
         }
@@ -335,6 +336,7 @@ def get_cart_summary(*, user):
         "available_items": available_items,
         "unavailable_items": unavailable_items,
         "stock_warning_items": stock_warning_items,
+        "has_stock_warning": bool(stock_warning_items),
         "subtotal": subtotal,
         "available_quantity": available_quantity,
     }

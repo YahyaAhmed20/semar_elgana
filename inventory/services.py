@@ -289,16 +289,14 @@ def reserve_stock(*, variant_quantities, user, reference=""):
         # A product variant without an inventory record is not sellable.
         if inventory is None:
             raise ValidationError(
-                "Product variant has no inventory record and "
-                "cannot be sold."
+                "المنتج غير متوفر في المخزون. لا يمكن إتمام الطلب."
             )
 
         available = inventory.quantity - inventory.reserved_quantity
 
         if quantity > available:
             raise ValidationError(
-                "Insufficient available stock to reserve the "
-                "requested quantity."
+                "الكمية المطلوبة أكبر من المتاح. يرجى تقليل الكمية."
             )
 
     reserved = []

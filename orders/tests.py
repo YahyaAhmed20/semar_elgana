@@ -320,6 +320,35 @@ class CheckoutTransactionTests(TransactionTestCase):
 
         self.cart.refresh_from_db()
         self.assertEqual(self.cart.status, Cart.Status.ACTIVE)
+
+    def test_checkout_rejects_excess_without_order_or_reservation(self):
+        inventory = Inventory.objects.get(variant=self.variant)
+        inventory.quantity = Decimal("5.000")
+        inventory.save(update_fields=["quantity"])
+
+        self.cart_item.quantity = Decimal("7")
+        self.cart_item.save(update_fields=["quantity"])
+
+        orders_before = Order.objects.count()
+        items_before = OrderItem.objects.count()
+
+        with self.assertRaises(ValidationError) as ctx:
+            checkout(
+                user=self.customer,
+                address_id=self.address.pk,
+            )
+
+        self.assertEqual(Order.objects.count(), orders_before)
+        self.assertEqual(OrderItem.objects.count(), items_before)
+
+        inventory.refresh_from_db()
+        self.assertEqual(inventory.reserved_quantity, Decimal("0.000"))
+
+        message = " ".join(ctx.exception.messages)
+        self.assertIn("أكبر من المتاح", message)
+
+        self.cart.refresh_from_db()
+        self.assertEqual(self.cart.status, Cart.Status.ACTIVE)
         
         
     def test_checkout_rejects_order_below_delivery_zone_minimum(self):

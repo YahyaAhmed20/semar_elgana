@@ -2,7 +2,7 @@
 from decimal import Decimal
 from .services import update_item_quantity, remove_item
 from django.core.exceptions import PermissionDenied, ValidationError
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from .services import get_cart_summary
 from accounts.models import User, UserRole
 from catalog.models import Category, Product, ProductVariant
@@ -585,3 +585,115 @@ class CartViewTests(TestCase):
         self.assertIsNone(item.stock_quantity)
         self.assertFalse(item.stock_warning)
         self.assertEqual(summary["stock_warning_items"], [])
+
+
+class CartStockWarningFlagTests(TestCase):
+    TEST_STORAGES = {
+        "default": {
+            "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage"
+        },
+        "staticfiles": {
+            "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"
+        },
+    }
+
+    def setUp(self):
+        self.customer = User.objects.create_user(
+            email="stockwarn@example.com",
+            password="TestPassword123!",
+            role=UserRole.CUSTOMER,
+        )
+        self.category = Category.objects.create(
+            name="خضار",
+            slug="veg-stockwarn",
+            is_active=True,
+        )
+        self.product = Product.objects.create(
+            name="خيار",
+            category=self.category,
+            slug="cucumber-stockwarn",
+            is_active=True,
+        )
+        self.variant = ProductVariant.objects.create(
+            product=self.product,
+            option_name="كيلو",
+            quantity_value=Decimal("1.000"),
+            unit="kg",
+            sale_price=Decimal("10.00"),
+            is_available=True,
+        )
+        Inventory.objects.create(
+            variant=self.variant, quantity=Decimal("5.000")
+        )
+
+    def _render(self):
+        from django.template.loader import render_to_string
+        from django.test import RequestFactory
+
+        summary = get_cart_summary(user=self.customer)
+        request = RequestFactory().get("/cart/")
+        request.user = self.customer
+        html = render_to_string("cart/cart_detail.html", summary, request)
+        return summary, html
+
+    def test_has_stock_warning_true_when_exceeds_available(self):
+        add_item(
+            user=self.customer,
+            variant_id=self.variant.pk,
+            quantity=7,
+        )
+        summary = get_cart_summary(user=self.customer)
+        self.assertTrue(summary["has_stock_warning"])
+        self.assertEqual(len(summary["stock_warning_items"]), 1)
+
+    def test_has_stock_warning_false_when_within_available(self):
+        add_item(
+            user=self.customer,
+            variant_id=self.variant.pk,
+            quantity=3,
+        )
+        summary = get_cart_summary(user=self.customer)
+        self.assertFalse(summary["has_stock_warning"])
+        self.assertEqual(summary["stock_warning_items"], [])
+
+    @override_settings(STORAGES=TEST_STORAGES)
+    def test_checkout_button_hidden_when_stock_warning(self):
+        add_item(
+            user=self.customer,
+            variant_id=self.variant.pk,
+            quantity=7,
+        )
+        summary, html = self._render()
+        self.assertTrue(summary["has_stock_warning"])
+        self.assertNotIn("/orders/checkout/", html)
+        self.assertIn("تقليل الكمية", html)
+
+    @override_settings(STORAGES=TEST_STORAGES)
+    def test_checkout_button_shown_when_all_available(self):
+        add_item(
+            user=self.customer,
+            variant_id=self.variant.pk,
+            quantity=3,
+        )
+        summary, html = self._render()
+        self.assertFalse(summary["has_stock_warning"])
+        self.assertIn("/orders/checkout/", html)
+
+    @override_settings(STORAGES=TEST_STORAGES)
+    def test_checkout_button_returns_after_fixing_quantity(self):
+        item = add_item(
+            user=self.customer,
+            variant_id=self.variant.pk,
+            quantity=7,
+        )
+        summary, html = self._render()
+        self.assertNotIn("/orders/checkout/", html)
+
+        update_item_quantity(
+            user=self.customer,
+            item_id=item.pk,
+            quantity=4,
+        )
+        summary, html = self._render()
+        self.assertFalse(summary["has_stock_warning"])
+        self.assertIn("/orders/checkout/", html)
