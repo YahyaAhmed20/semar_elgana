@@ -142,7 +142,7 @@ def manage_category_list(request):
     if sort == "name":
         categories = categories.order_by("name")
     elif sort == "newest":
-        categories = categories.order_by("-created_at")
+        categories = categories.order_by("-id")
 
     paginator = Paginator(categories, 20)
     page_obj = paginator.get_page(request.GET.get("page"))
